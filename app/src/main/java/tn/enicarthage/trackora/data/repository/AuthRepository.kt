@@ -11,6 +11,14 @@ class AuthRepository(
     private val firestore: FirebaseFirestore,
     private val session: UserSession
 ) {
+    init {
+        auth.addAuthStateListener { fa ->
+            if (fa.currentUser == null && session.current != null) {
+                session.clear()
+            }
+        }
+    }
+
     suspend fun login(login: String, password: String): Result<Personnel> = runCatching {
         val email = login.trim().lowercase() + Constants.EMAIL_DOMAIN
         auth.signInWithEmailAndPassword(email, password).await()

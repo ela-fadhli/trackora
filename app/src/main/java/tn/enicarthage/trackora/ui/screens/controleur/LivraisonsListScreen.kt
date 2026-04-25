@@ -128,6 +128,12 @@ fun LivraisonsListScreen(
                 }
             }
 
+            state.error?.let { msg ->
+                tn.enicarthage.trackora.ui.components.ErrorRow(
+                    message = msg,
+                    onRetry = viewModel::refresh
+                )
+            }
             val rows = viewModel.visibleRows()
             PullToRefreshBox(
                 isRefreshing = state.loading,
@@ -158,13 +164,6 @@ fun LivraisonsListScreen(
                     }
                 }
             }
-        }
-        if (state.error != null) {
-            Text(
-                state.error ?: "",
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(16.dp)
-            )
         }
     }
 }

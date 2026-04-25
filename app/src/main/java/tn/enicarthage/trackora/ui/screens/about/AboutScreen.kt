@@ -96,8 +96,10 @@ fun AboutScreen(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
             ) {
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
-                Spacer(Modifier.height(0.dp))
-                Text("  Se déconnecter")
+                Text(
+                    text = "Se déconnecter",
+                    modifier = Modifier.padding(start = 8.dp)
+                )
             }
         }
     }

@@ -27,6 +27,15 @@ fun TrackoraNavHost() {
     val container = TrackoraApp.get().container
     val user by container.session.user.collectAsState()
 
+    // Session expiry: if Firebase auth drops mid-session, route back to login
+    androidx.compose.runtime.LaunchedEffect(user) {
+        val current = navController.currentBackStackEntry?.destination?.route
+        if (user == null && current != null &&
+            current != Route.Login.path && current != Route.Splash.path) {
+            navController.navigate(Route.Login.path) { popUpTo(0) { inclusive = true } }
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = Route.Splash.path,
