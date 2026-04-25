@@ -1,0 +1,184 @@
+package tn.enicarthage.trackora.ui.navigation
+
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import tn.enicarthage.trackora.TrackoraApp
+import tn.enicarthage.trackora.ui.screens.about.AboutScreen
+import tn.enicarthage.trackora.ui.screens.auth.LoginScreen
+import tn.enicarthage.trackora.ui.screens.chat.ChatConversationScreen
+import tn.enicarthage.trackora.ui.screens.controleur.ControleurHome
+import tn.enicarthage.trackora.ui.screens.controleur.DeliveryDetailScreen
+import tn.enicarthage.trackora.ui.screens.livreur.LivreurDeliveryDetailScreen
+import tn.enicarthage.trackora.ui.screens.livreur.LivreurHome
+import tn.enicarthage.trackora.ui.screens.splash.SplashScreen
+import tn.enicarthage.trackora.util.Constants
+
+@Composable
+fun TrackoraNavHost() {
+    val navController = rememberNavController()
+    val container = TrackoraApp.get().container
+    val user by container.session.user.collectAsState()
+
+    NavHost(
+        navController = navController,
+        startDestination = Route.Splash.path,
+        enterTransition = {
+            slideIntoContainer(
+                AnimatedContentTransitionScope.SlideDirection.Left,
+                animationSpec = tween(280)
+            )
+        },
+        exitTransition = {
+            slideOutOfContainer(
+                AnimatedContentTransitionScope.SlideDirection.Left,
+                animationSpec = tween(280)
+            )
+        },
+        popEnterTransition = {
+            slideIntoContainer(
+                AnimatedContentTransitionScope.SlideDirection.Right,
+                animationSpec = tween(280)
+            )
+        },
+        popExitTransition = {
+            slideOutOfContainer(
+                AnimatedContentTransitionScope.SlideDirection.Right,
+                animationSpec = tween(280)
+            )
+        }
+    ) {
+        composable(Route.Splash.path) {
+            SplashScreen(onDone = {
+                val dest = when (user?.codeposte) {
+                    Constants.POSTE_CONTROLEUR -> Route.ControleurHome.path
+                    Constants.POSTE_LIVREUR -> Route.LivreurHome.path
+                    else -> Route.Login.path
+                }
+                navController.navigate(dest) {
+                    popUpTo(Route.Splash.path) { inclusive = true }
+                }
+            })
+        }
+
+        composable(Route.Login.path) {
+            LoginScreen(onSignedIn = { p ->
+                val dest = when (p.codeposte) {
+                    Constants.POSTE_CONTROLEUR -> Route.ControleurHome.path
+                    Constants.POSTE_LIVREUR -> Route.LivreurHome.path
+                    else -> Route.Login.path
+                }
+                navController.navigate(dest) {
+                    popUpTo(Route.Login.path) { inclusive = true }
+                }
+            })
+        }
+
+        composable(Route.ControleurHome.path) {
+            ControleurHome(
+                onOpenDelivery = { id ->
+                    navController.navigate(Route.DeliveryDetail.build(id))
+                },
+                onOpenChat = { otherId ->
+                    navController.navigate(Route.ChatConversation.build(otherId))
+                },
+                onOpenAbout = { navController.navigate(Route.About.path) }
+            )
+        }
+
+        composable(Route.LivreurHome.path) {
+            LivreurHome(
+                onOpenDelivery = { id ->
+                    navController.navigate(Route.DeliveryDetail.build(id))
+                },
+                onOpenChat = { otherId ->
+                    navController.navigate(Route.ChatConversation.build(otherId))
+                },
+                onOpenUrgentChat = {
+                    val controleurId = "P001"
+                    navController.navigate(
+                        Route.ChatConversation.build(controleurId, urgent = true)
+                    )
+                },
+                onOpenAbout = { navController.navigate(Route.About.path) }
+            )
+        }
+
+        composable(
+            route = Route.DeliveryDetail.path,
+            arguments = listOf(navArgument(Route.DeliveryDetail.ARG) { type = NavType.StringType })
+        ) { entry ->
+            val nocde = entry.arguments?.getString(Route.DeliveryDetail.ARG).orEmpty()
+            val role = user?.codeposte
+            if (role == Constants.POSTE_LIVREUR) {
+                LivreurDeliveryDetailScreen(
+                    nocde = nocde,
+                    onBack = { navController.popBackStack() },
+                    onUrgentChat = { commandeRef ->
+                        navController.navigate(
+                            Route.ChatConversation.build("P001", commandeRef = commandeRef, urgent = true)
+                        )
+                    }
+                )
+            } else {
+                DeliveryDetailScreen(
+                    nocde = nocde,
+                    onBack = { navController.popBackStack() },
+                    onContactLivreur = { livreurId ->
+                        navController.navigate(
+                            Route.ChatConversation.build(livreurId, commandeRef = nocde)
+                        )
+                    }
+                )
+            }
+        }
+
+        composable(
+            route = Route.ChatConversation.path,
+            arguments = listOf(
+                navArgument(Route.ChatConversation.ARG_OTHER) { type = NavType.StringType },
+                navArgument(Route.ChatConversation.ARG_COMMANDE) {
+                    type = NavType.StringType; defaultValue = ""
+                },
+                navArgument(Route.ChatConversation.ARG_TEL) {
+                    type = NavType.StringType; defaultValue = ""
+                },
+                navArgument(Route.ChatConversation.ARG_URGENT) {
+                    type = NavType.BoolType; defaultValue = false
+                }
+            )
+        ) { entry ->
+            val args = entry.arguments
+            ChatConversationScreen(
+                otherId = args?.getString(Route.ChatConversation.ARG_OTHER).orEmpty(),
+                initialCommandeRef = java.net.URLDecoder.decode(
+                    args?.getString(Route.ChatConversation.ARG_COMMANDE).orEmpty(), "UTF-8"
+                ),
+                initialClientTel = java.net.URLDecoder.decode(
+                    args?.getString(Route.ChatConversation.ARG_TEL).orEmpty(), "UTF-8"
+                ),
+                initialUrgent = args?.getBoolean(Route.ChatConversation.ARG_URGENT) ?: false,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Route.About.path) {
+            AboutScreen(
+                onBack = { navController.popBackStack() },
+                onLogout = {
+                    container.authRepository.logout()
+                    navController.navigate(Route.Login.path) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            )
+        }
+    }
+}
