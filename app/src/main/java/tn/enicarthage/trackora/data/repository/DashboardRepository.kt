@@ -1,0 +1,95 @@
+package tn.enicarthage.trackora.data.repository
+
+import tn.enicarthage.trackora.data.model.EtatLivraison
+import tn.enicarthage.trackora.data.model.LivraisonCom
+import tn.enicarthage.trackora.util.DateUtils
+
+data class GroupStats(
+    val key: String,
+    val label: String,
+    val countsByEtat: Map<EtatLivraison, Int>,
+    val total: Int,
+    val nonLivreesWithReasons: List<Pair<String, String>> = emptyList()
+)
+
+data class DashboardSnapshot(
+    val total: Int,
+    val livrees: Int,
+    val nonLivrees: Int,
+    val enCours: Int,
+    val enAttente: Int,
+    val reportees: Int,
+    val parLivreur: List<GroupStats>,
+    val parClient: List<GroupStats>
+) {
+    val pctLivrees: Int get() = if (total == 0) 0 else (livrees * 100 / total)
+    val pctNonLivrees: Int get() = if (total == 0) 0 else (nonLivrees * 100 / total)
+}
+
+class DashboardRepository(
+    private val livraisonRepository: LivraisonRepository,
+    private val personnelRepository: PersonnelRepository,
+    private val clientRepository: ClientRepository,
+    private val commandeRepository: CommandeRepository
+) {
+    suspend fun snapshot(
+        dateFrom: String = DateUtils.today(),
+        dateTo: String = DateUtils.today()
+    ): DashboardSnapshot {
+        val livraisons = livraisonRepository.getAll(dateFrom, dateTo)
+        val livreurs = personnelRepository.getLivreurs().associateBy { it.idpers }
+        val commandes = livraisons.map { it.nocde }
+            .distinct()
+            .mapNotNull { commandeRepository.getById(it) }
+            .associateBy { it.nocde }
+        val clientIds = commandes.values.map { it.noclt }.distinct()
+        val clients = clientIds.mapNotNull { clientRepository.getById(it) }
+            .associateBy { it.noclt }
+
+        val byEtat = livraisons.groupBy { EtatLivraison.fromRaw(it.etatliv) }
+            .mapValues { it.value.size }
+
+        val parLivreur = livraisons
+            .groupBy { it.livreur }
+            .map { (livreurId, list) -> buildGroup(livreurId, livreurs[livreurId]?.fullName ?: livreurId, list) }
+            .sortedByDescending { it.total }
+
+        val parClient = livraisons
+            .mapNotNull { liv ->
+                val noclt = commandes[liv.nocde]?.noclt
+                noclt?.let { liv to it }
+            }
+            .groupBy { it.second }
+            .map { (clientId, pairs) ->
+                val list = pairs.map { it.first }
+                buildGroup(clientId, clients[clientId]?.fullName ?: clientId, list)
+            }
+            .sortedByDescending { it.total }
+
+        return DashboardSnapshot(
+            total = livraisons.size,
+            livrees = byEtat[EtatLivraison.LIVREE] ?: 0,
+            nonLivrees = byEtat[EtatLivraison.NON_LIVREE] ?: 0,
+            enCours = byEtat[EtatLivraison.EN_COURS] ?: 0,
+            enAttente = byEtat[EtatLivraison.EN_ATTENTE] ?: 0,
+            reportees = byEtat[EtatLivraison.REPORTEE] ?: 0,
+            parLivreur = parLivreur,
+            parClient = parClient
+        )
+    }
+
+    private fun buildGroup(key: String, label: String, list: List<LivraisonCom>): GroupStats {
+        val counts = list.groupBy { EtatLivraison.fromRaw(it.etatliv) }
+            .mapValues { it.value.size }
+        val reasons = list
+            .filter { EtatLivraison.fromRaw(it.etatliv).requiresReason }
+            .map { it.nocde to it.remarques }
+        return GroupStats(
+            key = key,
+            label = label,
+            countsByEtat = counts,
+            total = list.size,
+            nonLivreesWithReasons = reasons
+        )
+    }
+}
