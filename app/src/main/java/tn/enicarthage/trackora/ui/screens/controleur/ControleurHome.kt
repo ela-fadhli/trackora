@@ -15,7 +15,7 @@ import tn.enicarthage.trackora.TrackoraApp
 import tn.enicarthage.trackora.ui.navigation.ControleurTabs
 import tn.enicarthage.trackora.ui.navigation.Route
 import tn.enicarthage.trackora.ui.navigation.TrackoraBottomNav
-import tn.enicarthage.trackora.ui.screens.PlaceholderScreen
+import tn.enicarthage.trackora.ui.screens.chat.ChatListScreen
 
 @Composable
 fun ControleurHome(
@@ -25,10 +25,13 @@ fun ControleurHome(
 ) {
     val tabNav: NavHostController = rememberNavController()
     val container = TrackoraApp.get().container
-    val unread by container.session.user.collectAsState()
+    val unreadState by container.messageRepository
+        .observeIncoming(container.session.current?.idpers.orEmpty())
+        .collectAsState(initial = emptyList())
+    val unread = unreadState.count { !it.read }
 
     Scaffold(
-        bottomBar = { TrackoraBottomNav(tabNav, ControleurTabs) }
+        bottomBar = { TrackoraBottomNav(tabNav, ControleurTabs, unreadCount = unread) }
     ) { padding: PaddingValues ->
         NavHost(
             navController = tabNav,
@@ -58,26 +61,4 @@ fun ControleurHome(
             }
         }
     }
-    // Suppress unused warning
-    @Suppress("UNUSED_EXPRESSION") unread
-}
-
-@Composable
-internal fun LivraisonsListScreen(onOpenDelivery: (String) -> Unit, onOpenAbout: () -> Unit) {
-    PlaceholderScreen("Livraisons (Phase 4)")
-}
-
-@Composable
-internal fun SearchScreen(onOpenDelivery: (String) -> Unit, onOpenAbout: () -> Unit) {
-    PlaceholderScreen("Recherche (Phase 4)")
-}
-
-@Composable
-internal fun DashboardScreen(onOpenAbout: () -> Unit) {
-    PlaceholderScreen("Tableau de bord (Phase 4)")
-}
-
-@Composable
-internal fun ChatListScreen(onOpenChat: (String) -> Unit, onOpenAbout: () -> Unit) {
-    PlaceholderScreen("Messages (Phase 6)")
 }
