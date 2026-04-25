@@ -1,58 +1,86 @@
 package tn.enicarthage.trackora.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+data class StatusPalette(
+    val livree: Color,
+    val enCours: Color,
+    val nonLivree: Color,
+    val enAttente: Color,
+    val reportee: Color,
+    val urgent: Color,
+    val warning: Color
+)
+
+val LocalStatusPalette = staticCompositionLocalOf {
+    StatusPalette(
+        livree = StatusLivree,
+        enCours = StatusEnCours,
+        nonLivree = StatusNonLivree,
+        enAttente = StatusEnAttente,
+        reportee = StatusReportee,
+        urgent = UrgentRed,
+        warning = WarningAmber
+    )
+}
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = BrandPrimaryDark,
+    onPrimary = Color(0xFF002171),
+    primaryContainer = Color(0xFF1A237E),
+    onPrimaryContainer = Color(0xFFD6E4FF),
+    secondary = BrandSecondaryDark,
+    onSecondary = Color(0xFF00363D),
+    tertiary = BrandTertiaryDark,
+    onTertiary = Color(0xFF381E72),
+    background = Color(0xFF0B0E12),
+    onBackground = Color(0xFFE3E2E6),
+    surface = SurfaceDark,
+    onSurface = Color(0xFFE3E2E6),
+    surfaceVariant = Color(0xFF1B1F24),
+    onSurfaceVariant = Color(0xFFC2C7CE),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = BrandPrimary,
     onPrimary = Color.White,
+    primaryContainer = Color(0xFFD6E4FF),
+    onPrimaryContainer = Color(0xFF001A41),
+    secondary = BrandSecondary,
     onSecondary = Color.White,
+    tertiary = BrandTertiary,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = SurfaceLight,
+    onBackground = Color(0xFF1A1C1E),
+    surface = Color.White,
+    onSurface = Color(0xFF1A1C1E),
+    surfaceVariant = Color(0xFFEEF1F5),
+    onSurfaceVariant = Color(0xFF44474F),
+    error = Color(0xFFB3261E),
+    onError = Color.White
 )
 
 @Composable
 fun TrackoraTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    CompositionLocalProvider(LocalStatusPalette provides LocalStatusPalette.current) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
 }

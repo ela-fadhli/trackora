@@ -44,3 +44,6 @@ cursor-*
 .copilot/
 .github/copilot-*
 .aider*
+SEED_DATA.md
+QUICK_PROMPTS.md
+INITIAL_PROMPT.md
