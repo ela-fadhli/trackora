@@ -17,6 +17,7 @@ import tn.enicarthage.trackora.ui.screens.chat.ChatConversationScreen
 import tn.enicarthage.trackora.ui.screens.controleur.ControleurHome
 import tn.enicarthage.trackora.ui.screens.controleur.DeliveryDetailScreen
 import tn.enicarthage.trackora.ui.screens.controleur.DeliveryFormScreen
+import tn.enicarthage.trackora.ui.screens.controleur.LivreurFormScreen
 import tn.enicarthage.trackora.ui.screens.livreur.LivreurDeliveryDetailScreen
 import tn.enicarthage.trackora.ui.screens.livreur.LivreurHome
 import tn.enicarthage.trackora.ui.screens.splash.SplashScreen
@@ -100,7 +101,9 @@ fun TrackoraNavHost() {
                     navController.navigate(Route.ChatConversation.build(otherId))
                 },
                 onOpenAbout = { navController.navigate(Route.About.path) },
-                onCreateDelivery = { navController.navigate(Route.DeliveryNew.path) }
+                onCreateDelivery = { navController.navigate(Route.DeliveryNew.path) },
+                onAddLivreur = { navController.navigate(Route.LivreurNew.path) },
+                onEditLivreur = { id -> navController.navigate(Route.LivreurEdit.build(id)) }
             )
         }
 
@@ -161,6 +164,17 @@ fun TrackoraNavHost() {
             arguments = listOf(navArgument(Route.DeliveryEdit.ARG) { type = NavType.StringType })
         ) {
             DeliveryFormScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(Route.LivreurNew.path) {
+            LivreurFormScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(
+            route = Route.LivreurEdit.path,
+            arguments = listOf(navArgument(Route.LivreurEdit.ARG) { type = NavType.StringType })
+        ) {
+            LivreurFormScreen(onBack = { navController.popBackStack() })
         }
 
         composable(

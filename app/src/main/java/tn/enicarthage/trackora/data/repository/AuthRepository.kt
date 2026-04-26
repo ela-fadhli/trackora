@@ -32,6 +32,11 @@ class AuthRepository(
         val personnel = doc.toObject(Personnel::class.java)
             ?: error("Profil personnel invalide")
         personnel.idpers = doc.id
+        if (!personnel.active) {
+            auth.signOut()
+            session.clear()
+            throw IllegalStateException("Votre compte a été désactivé. Contactez votre responsable.")
+        }
         session.setUser(personnel)
         personnel
     }

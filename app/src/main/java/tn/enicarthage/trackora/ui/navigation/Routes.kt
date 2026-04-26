@@ -6,9 +6,14 @@ sealed class Route(val path: String) {
 
     data object ControleurHome : Route("controleur/home")
     data object ControleurLivraisons : Route("controleur/livraisons")
-    data object ControleurSearch : Route("controleur/search")
     data object ControleurDashboard : Route("controleur/dashboard")
     data object ControleurMessages : Route("controleur/messages")
+    data object ControleurLivreurs : Route("controleur/livreurs")
+    data object LivreurNew : Route("livreurs/new")
+    data object LivreurEdit : Route("livreurs/{idpers}/edit") {
+        fun build(idpers: String) = "livreurs/$idpers/edit"
+        const val ARG = "idpers"
+    }
 
     data object LivreurHome : Route("livreur/home")
     data object LivreurRoute : Route("livreur/route")

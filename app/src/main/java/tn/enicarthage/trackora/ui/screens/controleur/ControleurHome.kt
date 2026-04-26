@@ -22,7 +22,9 @@ fun ControleurHome(
     onOpenDelivery: (String) -> Unit,
     onOpenChat: (String) -> Unit,
     onOpenAbout: () -> Unit,
-    onCreateDelivery: () -> Unit
+    onCreateDelivery: () -> Unit,
+    onAddLivreur: () -> Unit,
+    onEditLivreur: (String) -> Unit
 ) {
     val tabNav: NavHostController = rememberNavController()
     val container = TrackoraApp.get().container
@@ -46,18 +48,19 @@ fun ControleurHome(
                     onCreateNew = onCreateDelivery
                 )
             }
-            composable(Route.ControleurSearch.path) {
-                SearchScreen(
-                    onOpenDelivery = onOpenDelivery,
-                    onOpenAbout = onOpenAbout
-                )
-            }
             composable(Route.ControleurDashboard.path) {
                 DashboardScreen(onOpenAbout = onOpenAbout)
             }
             composable(Route.ControleurMessages.path) {
                 ChatListScreen(
                     onOpenChat = onOpenChat,
+                    onOpenAbout = onOpenAbout
+                )
+            }
+            composable(Route.ControleurLivreurs.path) {
+                LivreursManagementScreen(
+                    onAddLivreur = onAddLivreur,
+                    onEditLivreur = onEditLivreur,
                     onOpenAbout = onOpenAbout
                 )
             }

@@ -22,7 +22,7 @@ class AppContainer(context: Context) {
     val session = UserSession(context)
     val networkMonitor = NetworkMonitor(context)
 
-    val personnelRepository = PersonnelRepository(firestore)
+    val personnelRepository = PersonnelRepository(firestore, auth)
     val clientRepository = ClientRepository(firestore)
     val commandeRepository = CommandeRepository(firestore)
     val livraisonRepository = LivraisonRepository(firestore, db)

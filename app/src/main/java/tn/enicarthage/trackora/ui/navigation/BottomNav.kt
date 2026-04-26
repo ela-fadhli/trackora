@@ -5,8 +5,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -26,9 +26,9 @@ data class TabItem(val route: Route, val label: String, val icon: ImageVector)
 
 val ControleurTabs = listOf(
     TabItem(Route.ControleurLivraisons, "Livraisons", Icons.Filled.Inventory2),
-    TabItem(Route.ControleurSearch, "Recherche", Icons.Filled.Search),
-    TabItem(Route.ControleurDashboard, "Tableau de bord", Icons.Filled.Dashboard),
-    TabItem(Route.ControleurMessages, "Messages", Icons.AutoMirrored.Filled.Message)
+    TabItem(Route.ControleurDashboard, "Bord", Icons.Filled.Dashboard),
+    TabItem(Route.ControleurMessages, "Messages", Icons.AutoMirrored.Filled.Message),
+    TabItem(Route.ControleurLivreurs, "Livreurs", Icons.Filled.Group)
 )
 
 val LivreurTabs = listOf(
