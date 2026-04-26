@@ -1,10 +1,11 @@
 package tn.enicarthage.trackora.data.repository
 
+import android.util.Log
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.tasks.await
 import tn.enicarthage.trackora.data.model.Message
 import tn.enicarthage.trackora.util.Constants
@@ -37,44 +38,45 @@ class MessageRepository(private val firestore: FirebaseFirestore) {
     fun observeConversation(userA: String, userB: String): Flow<List<Message>> = callbackFlow {
         val reg = col
             .whereIn("senderId", listOf(userA, userB))
-            .orderBy("timestamp", Query.Direction.ASCENDING)
             .addSnapshotListener { snap, err ->
                 if (err != null) { close(err); return@addSnapshotListener }
                 val list = snap?.documents?.mapNotNull { d ->
                     d.toObject(Message::class.java)?.also { it.id = d.id }
-                }?.filter { (it.senderId == userA && it.receiverId == userB) ||
-                            (it.senderId == userB && it.receiverId == userA) } ?: emptyList()
+                }?.filter {
+                    (it.senderId == userA && it.receiverId == userB) ||
+                            (it.senderId == userB && it.receiverId == userA)
+                }?.sortedBy { it.timestamp } ?: emptyList()
                 trySend(list)
             }
         awaitClose { reg.remove() }
-    }
+    }.catchAndLog("observeConversation")
 
     fun observeIncoming(userId: String): Flow<List<Message>> = callbackFlow {
+        if (userId.isBlank()) { trySend(emptyList()); awaitClose { }; return@callbackFlow }
         val reg = col
             .whereEqualTo("receiverId", userId)
-            .orderBy("timestamp", Query.Direction.DESCENDING)
             .addSnapshotListener { snap, err ->
                 if (err != null) { close(err); return@addSnapshotListener }
                 val list = snap?.documents?.mapNotNull { d ->
                     d.toObject(Message::class.java)?.also { it.id = d.id }
-                } ?: emptyList()
+                }?.sortedByDescending { it.timestamp } ?: emptyList()
                 trySend(list)
             }
         awaitClose { reg.remove() }
-    }
+    }.catchAndLog("observeIncoming")
 
     fun observeAllForUser(userId: String): Flow<List<Message>> = callbackFlow {
-        val reg = col
-            .orderBy("timestamp", Query.Direction.DESCENDING)
-            .addSnapshotListener { snap, err ->
-                if (err != null) { close(err); return@addSnapshotListener }
-                val list = snap?.documents?.mapNotNull { d ->
-                    d.toObject(Message::class.java)?.also { it.id = d.id }
-                }?.filter { it.senderId == userId || it.receiverId == userId } ?: emptyList()
-                trySend(list)
-            }
+        if (userId.isBlank()) { trySend(emptyList()); awaitClose { }; return@callbackFlow }
+        val reg = col.addSnapshotListener { snap, err ->
+            if (err != null) { close(err); return@addSnapshotListener }
+            val list = snap?.documents?.mapNotNull { d ->
+                d.toObject(Message::class.java)?.also { it.id = d.id }
+            }?.filter { it.senderId == userId || it.receiverId == userId }
+                ?.sortedByDescending { it.timestamp } ?: emptyList()
+            trySend(list)
+        }
         awaitClose { reg.remove() }
-    }
+    }.catchAndLog("observeAllForUser")
 
     suspend fun markConversationRead(userId: String, otherId: String) {
         val snap = col
@@ -86,4 +88,8 @@ class MessageRepository(private val firestore: FirebaseFirestore) {
             d.reference.update("read", true)
         }
     }
+}
+
+private fun <T> Flow<T>.catchAndLog(tag: String): Flow<T> = catch { e ->
+    Log.w("MessageRepository", "$tag failed: ${e.message}", e)
 }
