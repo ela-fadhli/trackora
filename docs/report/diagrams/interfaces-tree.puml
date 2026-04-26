@@ -1,0 +1,44 @@
+@startuml interfaces-tree
+skinparam shadowing false
+skinparam roundCorner 8
+
+[*] --> Splash
+Splash --> Login : non authentifié
+Splash --> ControleurHome : si codeposte = CTR
+Splash --> LivreurHome : si codeposte = LIV
+
+state Login {
+}
+
+state ControleurHome {
+  state "Onglet Livraisons\n(recherche + filtres + FAB)" as CT_LIST
+  state "Onglet Tableau de bord" as CT_DASH
+  state "Onglet Messages" as CT_MSG
+  state "Onglet Livreurs" as CT_LIV
+  [*] --> CT_LIST
+}
+
+state LivreurHome {
+  state "Onglet Ma tournée\n(swipe + FAB urgence)" as LV_TOUR
+  state "Onglet Messages" as LV_MSG
+  [*] --> LV_TOUR
+}
+
+ControleurHome --> DeliveryDetail : carte livraison
+ControleurHome --> DeliveryForm : FAB / Modifier
+ControleurHome --> LivreurForm : FAB / Modifier
+ControleurHome --> ChatConversation
+LivreurHome --> DeliveryDetail
+LivreurHome --> ChatConversation : FAB urgence
+
+ControleurHome --> ProfileMenu
+LivreurHome --> ProfileMenu
+
+state ProfileMenu {
+  state MyProfile
+  state EditMyInfo
+  state ChangePassword
+  state ThemePicker
+  [*] --> MyProfile
+}
+@enduml

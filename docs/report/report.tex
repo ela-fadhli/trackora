@@ -1,0 +1,892 @@
+\documentclass[a4paper,12pt]{report}
+
+% --- Encodage et langue ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+
+% --- Mise en page ---
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{parskip}
+
+% --- Graphiques et tableaux ---
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\captionsetup[figure]{labelfont=bf,font=small}
+\captionsetup[table]{labelfont=bf,font=small}
+
+% --- Liens et références ---
+\usepackage[hidelinks]{hyperref}
+
+% --- En-tête / pied de page ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small Trackora}
+\lhead{\small Rapport de projet}
+\rfoot{\small \thepage}
+
+% --- Couleurs et code ---
+\usepackage{xcolor}
+\definecolor{codebg}{RGB}{248,249,251}
+\definecolor{codekw}{RGB}{0,90,160}
+\definecolor{codestr}{RGB}{170,80,30}
+\definecolor{codecmt}{RGB}{120,120,120}
+
+\usepackage{listings}
+\lstdefinelanguage{Kotlin}{
+  keywords={abstract,actual,annotation,as,break,by,catch,class,companion,const,continue,
+    crossinline,data,do,dynamic,else,enum,expect,external,false,final,finally,for,fun,
+    get,if,import,in,infix,init,inline,inner,interface,internal,is,lateinit,noinline,
+    null,object,open,operator,out,override,package,private,protected,public,reified,
+    return,sealed,set,super,suspend,tailrec,this,throw,true,try,typealias,val,var,
+    vararg,when,where,while},
+  keywordstyle=\color{codekw}\bfseries,
+  ndkeywords={String,Int,Boolean,Long,Double,Float,Unit,List,Map,Set,Result,Flow,
+    StateFlow,MutableStateFlow,Composable,Modifier,ViewModel},
+  ndkeywordstyle=\color{codekw}\bfseries,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\color{codecmt}\itshape,
+  string=[b]",
+  stringstyle=\color{codestr},
+  morestring=[b]',
+  sensitive=true
+}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{lightgray},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  language=Kotlin,
+  captionpos=b
+}
+
+% --- Diagrammes : on inclut des images PNG/PDF générées depuis les fichiers .puml ---
+% Pour générer : plantuml -tsvg diagrams/usecase.puml (ou -tpng)
+% Les images doivent être placées dans diagrams/.
+
+% =====================================================================
+\begin{document}
+
+% --- Page de garde ---
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Huge\bfseries Trackora\par}
+\vspace{0.4cm}
+{\large \textit{Control every delivery, in real time.}\par}
+\vspace{2.5cm}
+{\Large\bfseries Application mobile de supervision de livraisons\par}
+\vspace{0.4cm}
+{\large Rapport de projet\par}
+\vspace{3cm}
+\begin{tabular}{rl}
+\textbf{Réalisé par :} & Ela Fadhli \\
+\textbf{Encadrant :} & \rule{4cm}{0.3pt} \\
+\textbf{Établissement :} & ENICarthage \\
+\textbf{Année universitaire :} & 2025 / 2026 \\
+\end{tabular}
+\vfill
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% =====================================================================
+\chapter{Description du projet}
+
+\section{Contexte}
+Une société de logistique cherche à superviser ses tournées de livraison
+en temps réel. Aujourd'hui, l'information circule par téléphone et par
+papier : le contrôleur ne sait pas où en est chaque livreur, le livreur
+ne sait pas si une commande a été reportée, et les motifs d'échec ne
+sont consignés nulle part. \textbf{Trackora} est une application mobile
+Android qui répond à ce besoin avec deux rôles complémentaires :
+\begin{itemize}
+  \item le \textbf{contrôleur} supervise toutes les livraisons, recherche,
+        analyse les indicateurs, gère les comptes des livreurs et échange
+        des messages avec eux ;
+  \item le \textbf{livreur} consulte sa tournée du jour, met à jour le
+        statut de chaque livraison, signale un problème en urgence et
+        continue à travailler quand il perd la connexion.
+\end{itemize}
+
+\section{Objectifs}
+\begin{itemize}
+  \item Centraliser les livraisons dans une base unique partagée et
+        synchronisée en temps réel.
+  \item Garantir qu'\emph{aucune livraison non livrée ou reportée ne
+        soit enregistrée sans motif}.
+  \item Donner au contrôleur une vue agrégée (par livreur, par client,
+        par état) qui surface immédiatement les problèmes.
+  \item Permettre au livreur de continuer à travailler hors ligne et de
+        synchroniser automatiquement à la reconnexion.
+\end{itemize}
+
+\section{Périmètre fonctionnel}
+\begin{itemize}
+  \item Authentification par identifiant et mot de passe avec contrôle
+        d'activation du compte.
+  \item Gestion CRUD des livraisons par le contrôleur (création,
+        modification, confirmation, annulation).
+  \item Gestion CRUD des comptes livreurs (création, modification,
+        activation / désactivation).
+  \item Tournée du jour pour le livreur, avec actions rapides au swipe,
+        appel client, itinéraire Google Maps et envoi de message
+        urgent.
+  \item Messagerie en temps réel avec marquage des messages urgents.
+  \item Tableau de bord avec statistiques par livreur et par client.
+  \item Profil utilisateur (informations, mot de passe, mode
+        d'affichage).
+  \item Mode hors ligne avec file d'attente locale et synchronisation
+        automatique.
+\end{itemize}
+
+\section{Identité de marque}
+\begin{itemize}
+  \item Nom : \textbf{Trackora}
+  \item Tagline : \textit{Control every delivery, in real time.}
+  \item Lignes complémentaires : \textit{Where delivery meets visibility.}
+        \textit{Stay in sync. Stay in control.}
+        \textit{From dispatch to doorstep -- connected.}
+  \item Toutes les chaînes destinées à l'utilisateur sont en français.
+\end{itemize}
+
+% =====================================================================
+\chapter{Diagramme de cas d'utilisation}
+
+\begin{figure}[h]
+  \centering
+  % Pour générer l'image :
+  %   plantuml -tsvg diagrams/usecase.puml
+  %   plantuml -tpng diagrams/usecase.puml
+  % puis remplacer l'extension ci-dessous par le fichier généré.
+  \includegraphics[width=\textwidth]{diagrams/usecase.png}
+  \caption{Diagramme des cas d'utilisation de Trackora.}
+  \label{fig:usecase}
+\end{figure}
+
+Le diagramme distingue deux acteurs principaux. Plusieurs cas
+d'utilisation sont communs aux deux rôles (authentification, profil,
+mot de passe, thème, déconnexion). La supervision est l'apanage du
+contrôleur : il pilote la création, la modification, la confirmation
+et l'annulation des livraisons, gère les comptes livreurs et consulte
+le tableau de bord. La tournée est l'apanage du livreur : il consulte
+ses livraisons du jour, met à jour leur statut, et continue à
+travailler hors ligne grâce à un cache local synchronisé
+automatiquement à la reconnexion. Les relations \texttt{<<include>>} et
+\texttt{<<extend>>} traduisent l'obligation de saisir un motif quand
+le statut passe à \emph{non livrée} ou \emph{reportée}, et le passage
+implicite par la synchronisation lorsque le réseau est restauré.
+
+% =====================================================================
+\chapter{Diagramme de classes}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\textwidth]{diagrams/class.png}
+  \caption{Diagramme de classes du domaine Trackora.}
+  \label{fig:class}
+\end{figure}
+
+Le modèle reflète directement le schéma relationnel d'origine
+(\texttt{Personnel}, \texttt{Postes}, \texttt{Clients}, \texttt{Articles},
+\texttt{Commandes}, \texttt{LigCdes}, \texttt{LivraisonCom}) auquel
+s'ajoute une collection \texttt{Messages} pour la messagerie
+contrôleur--livreur. Trois énumérations encapsulent la logique métier :
+\begin{itemize}
+  \item \texttt{EtatLivraison} (sept valeurs : \emph{en\_attente},
+        \emph{confirmee}, \emph{en\_cours}, \emph{livree},
+        \emph{non\_livree}, \emph{reportee}, \emph{annulee}) avec ses
+        prédicats \texttt{requiresReason}, \texttt{livreurSelectable}
+        et \texttt{isTerminal} ;
+  \item \texttt{NonDeliveryReason} (motifs prédéfinis + \emph{Autre}) ;
+  \item \texttt{ThemeMode} (\emph{Clair} / \emph{Sombre} /
+        \emph{Système}).
+\end{itemize}
+La classe \texttt{LivraisonCom} concentre la logique métier la plus
+sensible : pour les états \emph{non livrée} et \emph{reportée}, le
+champ \texttt{remarques} ne peut pas être vide. Cette règle est
+appliquée dans le \texttt{LivraisonRepository} et dans le formulaire
+côté livreur (le bouton \og Enregistrer \fg{} est désactivé tant que la
+raison n'est pas saisie).
+
+% =====================================================================
+\chapter{Base de données et API de connexion}
+
+\section{Architecture générale}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\textwidth]{diagrams/architecture.png}
+  \caption{Architecture de connexion : application Android, Firebase et
+  cache local.}
+  \label{fig:archi}
+\end{figure}
+
+L'application suit le pattern \textbf{MVVM} :
+\textit{Model} (entités) $\rightarrow$ \textit{Repository}
+$\rightarrow$ \textit{ViewModel} (\texttt{StateFlow}) $\rightarrow$
+\textit{Composable}. Aucune classe de l'interface n'accède
+directement à Firestore ; tout passe par un repository. Les ViewModels
+exposent un \texttt{StateFlow} consommé par les écrans avec
+\texttt{collectAsStateWithLifecycle}.
+
+\section{Schéma SQL d'origine}
+Le schéma fourni au démarrage du projet est conservé dans
+\texttt{docs/schema.sql}. Il sert de référence et figure dans le
+rapport :
+
+\begin{lstlisting}[language=SQL,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekw}\bfseries,
+  morekeywords={CREATE,TABLE,PRIMARY,KEY,FOREIGN,REFERENCES,DECIMAL,VARCHAR,DATE,INT,DEFAULT,NOT,NULL,UNIQUE},caption={Schéma SQL d'origine (extrait)}]
+CREATE TABLE Personnel (
+  idpers      VARCHAR(20) PRIMARY KEY,
+  nompers     VARCHAR(50) NOT NULL,
+  prenompers  VARCHAR(50) NOT NULL,
+  Login       VARCHAR(50) NOT NULL UNIQUE,
+  motP        VARCHAR(100) NOT NULL,
+  codeposte   VARCHAR(10),
+  FOREIGN KEY (codeposte) REFERENCES Postes(codeposte)
+);
+
+CREATE TABLE LivraisonCom (
+  nocde   VARCHAR(20) PRIMARY KEY,
+  dateliv DATE,
+  livreur VARCHAR(20),
+  modepay VARCHAR(30),
+  etatliv VARCHAR(20),
+  FOREIGN KEY (nocde) REFERENCES Commandes(nocde),
+  FOREIGN KEY (livreur) REFERENCES Personnel(idpers)
+);
+\end{lstlisting}
+
+\section{Mise en \oe uvre dans Cloud Firestore}
+Chaque table est représentée par une collection. L'identifiant du
+document correspond à la clé primaire de la table. Les clés étrangères
+sont stockées comme champs simples (\texttt{noclt}, \texttt{livreur},
+\texttt{codeposte}\dots) ; les jointures sont faites côté client par les
+repositories.
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Collection} & \textbf{Champs principaux} \\
+\midrule
+\texttt{/postes/\{codeposte\}} & \texttt{libelle, indice} \\
+\texttt{/personnel/\{idpers\}} & \texttt{nompers, prenompers, adrpers,
+villepers, telpers, d\_embauche, login, motP, codeposte, active} \\
+\texttt{/clients/\{noclt\}} & \texttt{nomclt, prenomclt, adrclt,
+villeclt, code\_postal, telclt, adrmail} \\
+\texttt{/articles/\{refart\}} & \texttt{designation, prixA, prixV,
+codetva, categorie, qtestk} \\
+\texttt{/commandes/\{nocde\}} & \texttt{noclt, datecde, etatcde} \\
+\texttt{/ligcdes/\{nocde\_refart\}} & \texttt{nocde, refart, qtecde}
+(clé composite) \\
+\texttt{/livraisons/\{nocde\}} & \texttt{dateliv, livreur, modepay,
+etatliv, remarques, ordreLiv} \\
+\texttt{/messages/\{messageId\}} & \texttt{senderId, receiverId,
+content, timestamp, type, commandeRef, clientTel, read} \\
+\bottomrule
+\end{tabularx}
+\caption{Cartographie SQL $\rightarrow$ Firestore.}
+\end{table}
+
+\section{Index Firestore}
+Les requêtes filtrées + tri exigent des index composites créés via la
+console Firebase :
+\begin{itemize}
+  \item \texttt{livraisons : dateliv ASC, etatliv ASC}
+  \item \texttt{livraisons : livreur ASC, dateliv ASC}
+  \item \texttt{livraisons : dateliv ASC, livreur ASC, etatliv ASC}
+  \item \texttt{messages : receiverId ASC, timestamp DESC}
+  \item \texttt{messages : senderId ASC, receiverId ASC, timestamp ASC}
+\end{itemize}
+
+\section{Règles de sécurité Firestore}
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize,caption={firestore.rules}]
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{collection}/{doc} {
+      allow read: if request.auth != null;
+    }
+    match /livraisons/{nocde} {
+      allow update: if request.auth != null;
+    }
+    match /messages/{msgId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
+\end{lstlisting}
+
+\section{API et SDK utilisés}
+\begin{itemize}
+  \item \textbf{Firebase Authentication} (\texttt{firebase-auth}) :
+        connexion par couple email + mot de passe. Le login fourni par
+        l'utilisateur est suffixé par \texttt{@trackora.app} pour
+        construire l'email.
+  \item \textbf{Cloud Firestore} (\texttt{firebase-firestore}) :
+        lecture, écriture et écoute en temps réel
+        (\texttt{addSnapshotListener}). Toutes les requêtes Firestore
+        passent par les \texttt{Repository}.
+  \item \textbf{Firebase Cloud Messaging} (\texttt{firebase-messaging}) :
+        notifications push (\texttt{TrackoraMessagingService}).
+  \item \textbf{Room} : cache local de la tournée du jour
+        (\texttt{LivraisonEntity}, \texttt{CommandeEntity},
+        \texttt{ClientEntity}, \texttt{LigCdeEntity},
+        \texttt{PendingUpdateEntity}).
+  \item \textbf{ConnectivityManager} : détection de l'état réseau
+        (\texttt{NetworkMonitor}) pour piloter le mode hors ligne.
+\end{itemize}
+
+\section{Flux d'authentification}
+\begin{enumerate}
+  \item L'utilisateur saisit son login et son mot de passe.
+  \item \texttt{AuthRepository.login} appelle
+        \texttt{signInWithEmailAndPassword}.
+  \item Une fois authentifié, le repository récupère le document
+        \texttt{personnel} correspondant via la requête
+        \texttt{whereEqualTo("login", login)}.
+  \item Si le champ \texttt{active} vaut \emph{false}, l'application
+        déconnecte immédiatement l'utilisateur de Firebase et affiche
+        \og Votre compte a été désactivé. Contactez votre responsable.\fg{}
+  \item Sinon, \texttt{UserSession} mémorise l'identité courante (id,
+        login, nom, prénom, codeposte) dans
+        \texttt{SharedPreferences}, et la navigation route vers l'écran
+        d'accueil correspondant au rôle.
+\end{enumerate}
+
+% =====================================================================
+\chapter{Arbre des interfaces}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\textwidth]{diagrams/interfaces-tree.png}
+  \caption{Arborescence des écrans de Trackora.}
+  \label{fig:tree}
+\end{figure}
+
+L'application démarre sur le \textbf{Splash} qui décide, en fonction
+de la session présente dans \texttt{SharedPreferences}, de basculer
+sur le \textbf{Login} ou directement sur l'écran d'accueil
+correspondant au rôle.
+
+\paragraph{Côté contrôleur} la barre de navigation comporte quatre
+onglets : \emph{Livraisons} (qui héberge également la barre de
+recherche avec ses filtres), \emph{Tableau de bord}, \emph{Messages}
+et \emph{Livreurs}. Depuis l'onglet \emph{Livraisons} le contrôleur
+peut ouvrir le détail d'une livraison ou créer une nouvelle livraison
+via le FAB.
+
+\paragraph{Côté livreur} la barre comporte deux onglets : \emph{Ma
+tournée} (avec le FAB \og Message urgence \fg{}) et \emph{Messages}.
+
+\paragraph{Menu profil} tous les écrans partagent dans la barre
+supérieure un bouton à trois points qui ouvre un menu commun :
+\emph{Mon profil}, \emph{Modifier mes informations},
+\emph{Changer le mot de passe}, \emph{Mode d'affichage}
+(\emph{Clair} / \emph{Sombre} / \emph{Système}), version, ligne de
+marque tirée au hasard, puis \emph{Déconnexion}. Pour le contrôleur,
+le menu propose en plus l'entrée \emph{Gérer les livreurs} comme
+raccourci vers l'onglet Livreurs.
+
+% =====================================================================
+\chapter{Outils utilisés et difficultés rencontrées}
+
+\section{Outils et environnement}
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Catégorie} & \textbf{Outil / version} \\
+\midrule
+IDE & Android Studio (JBR JDK 21 embarqué) \\
+Langage & Kotlin 2.1.20 \\
+Système de build & Gradle 8.13, AGP 8.13.2, KSP 2.1.20-2.0.0 \\
+UI & Jetpack Compose (BOM 2024.10.01), Material 3 \\
+Navigation & Navigation Compose 2.8.4 \\
+État \& cycle de vie & lifecycle-runtime-compose, ViewModel-Compose \\
+Asynchrone & Kotlin Coroutines 1.9.0, Flow, StateFlow \\
+Backend & Firebase BOM 34.12.0 (Auth, Firestore, FCM, Analytics) \\
+Cache local & Room 2.6.1 + KSP \\
+Stockage de préférences & androidx.datastore + SharedPreferences \\
+Modélisation & PlantUML (cas d'utilisation, classes, architecture) \\
+Versionnage & Git, GitHub \\
+\bottomrule
+\end{tabularx}
+\caption{Stack technique du projet.}
+\end{table}
+
+\section{Difficultés rencontrées et solutions}
+
+\paragraph{Incompatibilité JDK 25 / Kotlin.}
+Le poste de développement disposait de OpenJDK 25 alors que le
+compilateur Kotlin 2.1.20 ne supporte pas encore cette version. La
+compilation échouait sur
+\texttt{IllegalArgumentException: 25.0.2}. \textbf{Solution :} pointer
+Gradle vers le JBR 21 livré avec Android Studio en ajoutant
+\texttt{org.gradle.java.home=/snap/android-studio/.../jbr} dans
+\texttt{gradle.properties}.
+
+\paragraph{Firebase BOM 34 et métadonnées Kotlin 2.2.}
+Les artefacts Firebase 34 sont compilés avec Kotlin 2.2 ; impossible
+donc de les consommer avec Kotlin 2.0.21. \textbf{Solution :} montée
+de version vers Kotlin 2.1.20 avec un KSP compatible
+(\texttt{2.1.20-2.0.0}). Au passage, les artefacts \texttt{-ktx}
+disparaissent dans Firebase 34 : il a fallu utiliser
+\texttt{firebase-auth} (et non \texttt{firebase-auth-ktx}).
+
+\paragraph{KSP2 et Room 2.6.1.}
+Avec KSP2 actif par défaut, le processeur Room échoue avec
+\texttt{unexpected jvm signature V}. \textbf{Solution :} repasser au
+KSP legacy via \texttt{ksp.useKSP2=false} dans
+\texttt{gradle.properties}.
+
+\paragraph{Index composites Firestore manquants.}
+Au premier lancement, l'écouteur \texttt{whereEqualTo("receiverId",
+id).orderBy("timestamp", DESC)} levait une exception qui se propageait
+à travers \texttt{collectAsState} et faisait crasher l'écran d'accueil
+juste après l'authentification. \textbf{Solution :} retirer le tri
+côté serveur, trier côté client après réception, et ajouter un
+opérateur \texttt{catch} sur tous les flows pour qu'une erreur
+Firestore dégrade gracieusement vers une liste vide plutôt que de tuer
+la composition.
+
+\paragraph{Distinction des permissions sur les états.}
+Les états \texttt{confirmee} et \texttt{annulee} sont des décisions du
+contrôleur. Les exposer dans le sélecteur livreur aurait permis à un
+livreur d'annuler ses propres livraisons. \textbf{Solution :} ajouter
+sur \texttt{EtatLivraison} un prédicat \texttt{livreurSelectable} et
+restreindre la liste affichée par
+\texttt{LivreurDeliveryDetailScreen}.
+
+\paragraph{Mode hors ligne fiable.}
+La file de mises à jour locale doit être rejouée à la reconnexion sans
+doublon. \textbf{Solution :} table Room \texttt{pending\_updates} avec
+\texttt{autoGenerate} ; \texttt{SyncManager} suit l'état réseau via
+\texttt{NetworkMonitor} et déclenche \texttt{pushPendingUpdates} suivi
+d'un re-sync de la tournée à chaque retour en ligne.
+
+\paragraph{Stabilité du tableau de bord.}
+La première version utilisait des cartes à hauteur dynamique : les
+pourcentages à trois chiffres provoquaient un retour à la ligne et la
+mise en page \og dansait \fg{}. \textbf{Solution :} hauteur fixe des
+cartes (\texttt{height(120.dp)}), \texttt{maxLines = 1},
+\texttt{softWrap = false}, et passage des deux groupes (par livreur,
+par client) en vraie table à colonnes fixes avec
+\texttt{horizontalScroll}.
+
+\paragraph{Bouton de seed à usage unique.}
+Le bouton \og Initialiser les données \fg{} ne devait apparaître
+qu'une seule fois. \textbf{Solution :} drapeau \texttt{data\_seeded}
+dans \texttt{SharedPreferences}, lu par le \texttt{LoginViewModel} et
+écrit après le premier seed réussi ; le composable du bouton est alors
+retiré de la composition (\texttt{if (state.showSeedButton)}).
+
+% =====================================================================
+\chapter{Les interfaces}
+
+Cette section présente chaque écran avec sa capture (à intégrer) et
+une brève description. Les images doivent être déposées dans
+\texttt{interfaces/} avec les noms indiqués sous chaque figure.
+
+\section{Splash et authentification}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\textwidth]{interfaces/splash.png}
+\hfill
+\includegraphics[width=0.45\textwidth]{interfaces/login.png}
+\caption{À gauche : écran \texttt{Splash} (\texttt{interfaces/splash.png}).
+À droite : écran de connexion (\texttt{interfaces/login.png}).}
+\end{figure}
+
+Le \emph{Splash} affiche le nom Trackora et la tagline pendant 1{,}8
+seconde puis route vers l'écran d'accueil correspondant au rôle ou
+vers la connexion si aucune session n'est ouverte.
+L'écran de \emph{connexion} demande l'identifiant et le mot de passe ;
+le bouton \og Initialiser les données \fg{} n'est visible que tant que
+le flag \texttt{data\_seeded} n'a pas été écrit.
+
+\section{Côté contrôleur}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\textwidth]{interfaces/ctr_livraisons.png}
+\hfill
+\includegraphics[width=0.45\textwidth]{interfaces/ctr_dashboard.png}
+\caption{À gauche : onglet \emph{Livraisons} avec barre de recherche,
+filtres et FAB (\texttt{interfaces/ctr\_livraisons.png}). À droite :
+\emph{Tableau de bord} (\texttt{interfaces/ctr\_dashboard.png}).}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\textwidth]{interfaces/ctr_messages.png}
+\hfill
+\includegraphics[width=0.45\textwidth]{interfaces/ctr_livreurs.png}
+\caption{Onglets \emph{Messages} et \emph{Livreurs} côté contrôleur.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\textwidth]{interfaces/ctr_delivery_detail.png}
+\hfill
+\includegraphics[width=0.45\textwidth]{interfaces/ctr_delivery_form.png}
+\caption{Détail d'une livraison côté contrôleur (avec carte
+d'avertissement quand le motif est obligatoire) et formulaire de
+création / modification de livraison.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\textwidth]{interfaces/ctr_livreur_form.png}
+\caption{Formulaire de création / modification d'un compte livreur.}
+\end{figure}
+
+\section{Côté livreur}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\textwidth]{interfaces/lv_tournee.png}
+\hfill
+\includegraphics[width=0.45\textwidth]{interfaces/lv_offline.png}
+\caption{À gauche : \emph{Ma tournée} avec swipes pour livrer ou
+signaler un échec et FAB \emph{Message urgence}. À droite : la même
+liste en mode hors ligne avec la bannière \og Mode hors ligne \fg{}.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\textwidth]{interfaces/lv_detail.png}
+\hfill
+\includegraphics[width=0.45\textwidth]{interfaces/lv_reason.png}
+\caption{Détail livreur (boutons \emph{Appeler} et \emph{Itinéraire})
+et bottom sheet du motif obligatoire.}
+\end{figure}
+
+\section{Messagerie et profil}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\textwidth]{interfaces/chat.png}
+\hfill
+\includegraphics[width=0.45\textwidth]{interfaces/profile_menu.png}
+\caption{Conversation (avec bulle urgente en bordure rouge) et menu
+profil ouvert dans la barre supérieure.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\textwidth]{interfaces/profile_change_password.png}
+\hfill
+\includegraphics[width=0.45\textwidth]{interfaces/profile_theme.png}
+\caption{Changement de mot de passe et sélecteur de thème.}
+\end{figure}
+
+% =====================================================================
+\appendix
+\chapter{Code des parties importantes}
+
+\section{Authentification : contrôle d'activation du compte}
+\begin{lstlisting}[caption={\texttt{AuthRepository.login} -- vérifie le
+flag \texttt{active} avant d'autoriser l'accès.}]
+suspend fun login(login: String, password: String): Result<Personnel> = runCatching {
+    val email = login.trim().lowercase() + Constants.EMAIL_DOMAIN
+    auth.signInWithEmailAndPassword(email, password).await()
+    val snap = firestore.collection("personnel")
+        .whereEqualTo("login", login.trim())
+        .limit(1).get().await()
+    val doc = snap.documents.firstOrNull()
+        ?: error("Compte trouvé mais profil personnel introuvable")
+    val personnel = doc.toObject(Personnel::class.java)
+        ?: error("Profil personnel invalide")
+    personnel.idpers = doc.id
+    if (!personnel.active) {
+        auth.signOut()
+        session.clear()
+        throw IllegalStateException(
+            "Votre compte a été désactivé. Contactez votre responsable."
+        )
+    }
+    session.setUser(personnel)
+    personnel
+}
+\end{lstlisting}
+
+\section{Modèle des états avec règles métier}
+\begin{lstlisting}[caption={\texttt{EtatLivraison} -- prédicats utilisés
+par l'UI et les repositories.}]
+enum class EtatLivraison(val raw: String, val label: String) {
+    EN_ATTENTE(Constants.ETATLIV_EN_ATTENTE, "En attente"),
+    CONFIRMEE (Constants.ETATLIV_CONFIRMEE,  "Confirmée"),
+    EN_COURS  (Constants.ETATLIV_EN_COURS,   "En cours"),
+    LIVREE    (Constants.ETATLIV_LIVREE,     "Livrée"),
+    NON_LIVREE(Constants.ETATLIV_NON_LIVREE, "Non livrée"),
+    REPORTEE  (Constants.ETATLIV_REPORTEE,   "Reportée"),
+    ANNULEE   (Constants.ETATLIV_ANNULEE,    "Annulée");
+
+    val requiresReason: Boolean
+        get() = this == NON_LIVREE || this == REPORTEE
+
+    val livreurSelectable: Boolean
+        get() = this != CONFIRMEE && this != ANNULEE
+
+    val isTerminal: Boolean
+        get() = this == LIVREE || this == ANNULEE
+
+    companion object {
+        fun fromRaw(raw: String?) =
+            entries.firstOrNull { it.raw == raw } ?: EN_ATTENTE
+        val livreurChoices: List<EtatLivraison> =
+            entries.filter { it.livreurSelectable }
+    }
+}
+\end{lstlisting}
+
+\section{Création et modification d'une livraison}
+\begin{lstlisting}[caption={\texttt{LivraisonRepository.create} et
+\texttt{updateMeta} -- validation côté repository.}]
+suspend fun create(livraison: LivraisonCom): Result<Unit> = runCatching {
+    require(livraison.nocde.isNotBlank())   { "Numéro de commande requis" }
+    require(livraison.livreur.isNotBlank()) { "Livreur requis" }
+    require(livraison.dateliv.isNotBlank()) { "Date de livraison requise" }
+    val existing = col.document(livraison.nocde).get().await()
+    require(!existing.exists()) { "Une livraison existe déjà pour cette commande" }
+    val etat = EtatLivraison.fromRaw(livraison.etatliv)
+    require(!etat.requiresReason || livraison.remarques.isNotBlank()) {
+        "Une raison est obligatoire pour ce statut"
+    }
+    col.document(livraison.nocde).set(
+        mapOf(
+            "dateliv"   to livraison.dateliv,
+            "livreur"   to livraison.livreur,
+            "modepay"   to livraison.modepay,
+            "etatliv"   to livraison.etatliv.ifBlank { EtatLivraison.EN_ATTENTE.raw },
+            "remarques" to (if (etat.requiresReason) livraison.remarques else ""),
+            "ordreLiv"  to livraison.ordreLiv
+        )
+    ).await()
+}
+\end{lstlisting}
+
+\section{Mode hors ligne : file d'attente locale}
+\begin{lstlisting}[caption={\texttt{LivraisonRepository.queueOfflineUpdate}
++ \texttt{pushPendingUpdates}.}]
+suspend fun queueOfflineUpdate(nocde: String, etat: EtatLivraison, remarques: String) {
+    require(!etat.requiresReason || remarques.isNotBlank()) {
+        "Une raison est obligatoire pour ce statut"
+    }
+    db.livraisonDao().updateStatus(
+        nocde, etat.raw,
+        if (etat.requiresReason) remarques else ""
+    )
+    db.pendingUpdateDao().insert(
+        PendingUpdateEntity(
+            nocde = nocde,
+            newEtat = etat.raw,
+            remarques = if (etat.requiresReason) remarques else "",
+            timestamp = System.currentTimeMillis()
+        )
+    )
+}
+
+suspend fun pushPendingUpdates(): Int {
+    val pending = db.pendingUpdateDao().getAll()
+    var pushed = 0
+    for (p in pending) {
+        try {
+            col.document(p.nocde).update(
+                mapOf("etatliv" to p.newEtat, "remarques" to p.remarques)
+            ).await()
+            db.pendingUpdateDao().delete(p)
+            pushed++
+        } catch (_: Exception) {
+            break
+        }
+    }
+    return pushed
+}
+\end{lstlisting}
+
+\section{Surveillance du réseau et synchronisation}
+\begin{lstlisting}[caption={\texttt{SyncManager} -- rejoue la file et
+re-synchronise à la reconnexion.}]
+fun start(scope: CoroutineScope) {
+    stop()
+    connectivityJob = scope.launch(Dispatchers.IO) {
+        networkMonitor.online().collectLatest { online ->
+            if (online) runSync(replayPending = true)
+        }
+    }
+    periodicJob = scope.launch(Dispatchers.IO) {
+        while (true) {
+            delay(Constants.SYNC_INTERVAL_MS)
+            if (networkMonitor.isOnline()) runSync(replayPending = true)
+        }
+    }
+}
+
+suspend fun runSync(replayPending: Boolean = true) {
+    val livreurId = session.current?.idpers ?: return
+    if (session.current?.codeposte != Constants.POSTE_LIVREUR) return
+    _syncing.value = true
+    try {
+        if (replayPending) {
+            val pushed = livraisonRepository.pushPendingUpdates()
+            if (pushed > 0) _events.tryEmit(SyncEvent.Synced(pushed))
+        }
+        livraisonRepository.syncToRoom(livreurId)
+    } catch (e: Exception) {
+        _events.tryEmit(SyncEvent.Error(e.message ?: "Erreur de synchronisation"))
+    } finally {
+        _syncing.value = false
+    }
+}
+\end{lstlisting}
+
+\section{Tableau de bord : agrégation côté client}
+\begin{lstlisting}[caption={\texttt{DashboardRepository.snapshot} --
+remplace le \texttt{GROUP BY} SQL par des \texttt{groupBy} Kotlin.}]
+suspend fun snapshot(
+    dateFrom: String = DateUtils.today(),
+    dateTo:   String = DateUtils.today()
+): DashboardSnapshot {
+    val livraisons = livraisonRepository.getAll(dateFrom, dateTo)
+    val livreurs   = personnelRepository.getLivreurs().associateBy { it.idpers }
+    val commandes  = livraisons.map { it.nocde }.distinct()
+        .mapNotNull { commandeRepository.getById(it) }
+        .associateBy { it.nocde }
+    val clients = commandes.values.map { it.noclt }.distinct()
+        .mapNotNull { clientRepository.getById(it) }.associateBy { it.noclt }
+    val byEtat = livraisons.groupBy { EtatLivraison.fromRaw(it.etatliv) }
+        .mapValues { it.value.size }
+
+    val parLivreur = livraisons.groupBy { it.livreur }.map { (id, list) ->
+        buildGroup(id, livreurs[id]?.fullName ?: id, list)
+    }.sortedByDescending { it.total }
+
+    val parClient = livraisons.mapNotNull { liv ->
+            commandes[liv.nocde]?.noclt?.let { liv to it }
+        }.groupBy { it.second }.map { (id, pairs) ->
+            buildGroup(id, clients[id]?.fullName ?: id, pairs.map { it.first })
+        }.sortedByDescending { it.total }
+
+    return DashboardSnapshot(
+        total      = livraisons.size,
+        livrees    = byEtat[EtatLivraison.LIVREE]     ?: 0,
+        nonLivrees = byEtat[EtatLivraison.NON_LIVREE] ?: 0,
+        enCours    = byEtat[EtatLivraison.EN_COURS]   ?: 0,
+        enAttente  = byEtat[EtatLivraison.EN_ATTENTE] ?: 0,
+        reportees  = byEtat[EtatLivraison.REPORTEE]   ?: 0,
+        parLivreur = parLivreur,
+        parClient  = parClient
+    )
+}
+\end{lstlisting}
+
+\section{Changement de mot de passe}
+\begin{lstlisting}[caption={\texttt{ProfileViewModel.changePassword} --
+re-authentification puis mise à jour de Firebase Auth et de Firestore.}]
+fun changePassword(oldPwd: String, newPwd: String, confirm: String) {
+    if (newPwd.length < 6) { /* erreur "6 caractères minimum" */ return }
+    if (newPwd != confirm) { /* erreur "ne correspondent pas"   */ return }
+    val firebaseUser = auth.currentUser
+    val idpers = session.current?.idpers
+    val login  = session.current?.login
+    if (firebaseUser == null || idpers.isNullOrBlank() || login.isNullOrBlank()) return
+
+    viewModelScope.launch {
+        try {
+            val email = "${login.trim().lowercase()}${Constants.EMAIL_DOMAIN}"
+            val cred = EmailAuthProvider.getCredential(email, oldPwd)
+            firebaseUser.reauthenticate(cred).await()
+            firebaseUser.updatePassword(newPwd).await()
+            firestore.collection("personnel").document(idpers)
+                .update("motP", newPwd).await()
+            // toast : "Mot de passe modifié avec succès"
+        } catch (e: Exception) {
+            // toast : "Ancien mot de passe incorrect ou erreur réseau"
+        }
+    }
+}
+\end{lstlisting}
+
+\section{Recherche multi-champs côté client}
+\begin{lstlisting}[caption={\texttt{LivraisonsListViewModel.visibleRows}
+-- filtre l'index local en fonction de la requête et des filtres.}]
+fun visibleRows(): List<EnrichedLivraison> {
+    val s = _state.value
+    var rows = s.livraisons
+    if (s.etatFilters.isNotEmpty()) {
+        rows = rows.filter { EtatLivraison.fromRaw(it.livraison.etatliv) in s.etatFilters }
+    }
+    s.livreurFilter?.let { f -> rows = rows.filter { it.livraison.livreur == f } }
+    s.modepayFilter?.let { f -> rows = rows.filter { it.livraison.modepay == f } }
+    if (s.query.isNotBlank()) {
+        val needle = s.query.trim().lowercase()
+        rows = rows.filter { row ->
+            row.livraison.nocde.lowercase().contains(needle) ||
+            row.client?.nomclt.orEmpty().lowercase().contains(needle) ||
+            row.client?.prenomclt.orEmpty().lowercase().contains(needle) ||
+            row.client?.villeclt.orEmpty().lowercase().contains(needle) ||
+            row.livreur?.nompers.orEmpty().lowercase().contains(needle) ||
+            row.livreur?.prenompers.orEmpty().lowercase().contains(needle)
+        }
+    }
+    return when (s.sortMode) {
+        SortMode.DATE    -> rows.sortedWith(
+            compareByDescending<EnrichedLivraison> { it.livraison.dateliv }
+                .thenBy { it.livraison.ordreLiv }
+        )
+        SortMode.ETAT    -> rows.sortedBy { it.livraison.etatliv }
+        SortMode.LIVREUR -> rows.sortedBy { it.livreur?.fullName ?: it.livraison.livreur }
+        SortMode.ORDRE   -> rows.sortedBy { it.livraison.ordreLiv }
+    }
+}
+\end{lstlisting}
+
+\section{Thème dynamique appliqué globalement}
+\begin{lstlisting}[caption={\texttt{TrackoraTheme} et son alimentation
+depuis \texttt{MainActivity}.}]
+@Composable
+fun TrackoraTheme(
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    content: @Composable () -> Unit
+) {
+    val darkTheme = when (themeMode) {
+        ThemeMode.LIGHT  -> false
+        ThemeMode.DARK   -> true
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
+}
+
+// MainActivity.onCreate
+val themeMode by TrackoraApp.get().container.session.themeMode
+    .collectAsStateWithLifecycle()
+TrackoraTheme(themeMode = themeMode) {
+    Surface(modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background) {
+        TrackoraNavHost()
+    }
+}
+\end{lstlisting}
+
+\end{document}

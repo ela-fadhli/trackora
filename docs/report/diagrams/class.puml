@@ -1,0 +1,127 @@
+@startuml class
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+' Domain entities (mirror the Firestore collections)
+
+class Poste {
+  + codeposte : String
+  + libelle : String
+  + indice : Int
+}
+
+class Personnel {
+  + idpers : String
+  + nompers : String
+  + prenompers : String
+  + adrpers : String
+  + villepers : String
+  + telpers : String
+  + d_embauche : String
+  + login : String
+  + motP : String
+  + codeposte : String
+  + active : Boolean
+  --
+  + fullName() : String
+}
+
+class Client {
+  + noclt : String
+  + nomclt : String
+  + prenomclt : String
+  + adrclt : String
+  + villeclt : String
+  + code_postal : String
+  + telclt : String
+  + adrmail : String
+}
+
+class Article {
+  + refart : String
+  + designation : String
+  + prixA : Double
+  + prixV : Double
+  + codetva : Double
+  + categorie : String
+  + qtestk : Int
+}
+
+class Commande {
+  + nocde : String
+  + noclt : String
+  + datecde : String
+  + etatcde : String
+}
+
+class LigCde {
+  + nocde : String
+  + refart : String
+  + qtecde : Int
+}
+
+class LivraisonCom {
+  + nocde : String
+  + dateliv : String
+  + livreur : String
+  + modepay : String
+  + etatliv : String
+  + remarques : String
+  + ordreLiv : Int
+}
+
+class Message {
+  + id : String
+  + senderId : String
+  + receiverId : String
+  + content : String
+  + timestamp : Long
+  + type : String
+  + commandeRef : String
+  + clientTel : String
+  + read : Boolean
+}
+
+enum EtatLivraison {
+  EN_ATTENTE
+  CONFIRMEE
+  EN_COURS
+  LIVREE
+  NON_LIVREE
+  REPORTEE
+  ANNULEE
+  --
+  + requiresReason() : Boolean
+  + livreurSelectable() : Boolean
+  + isTerminal() : Boolean
+}
+
+enum NonDeliveryReason {
+  INJOIGNABLE
+  REFUS
+  ADRESSE
+  ABSENT
+  ENDOMMAGE
+  AUTRE
+}
+
+enum ThemeMode {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+' Relations
+Personnel "1" --> "1" Poste : codeposte
+Commande "1" --> "1" Client : noclt
+Commande "1" --> "0..*" LigCde : nocde
+LigCde "0..*" --> "1" Article : refart
+LivraisonCom "1" --> "1" Commande : nocde
+LivraisonCom "0..*" --> "1" Personnel : livreur
+Message "1" --> "1" Personnel : senderId
+Message "1" --> "1" Personnel : receiverId
+LivraisonCom ..> EtatLivraison : etatliv
+LivraisonCom ..> NonDeliveryReason : remarques
+
+@enduml

@@ -1,5 +1,4 @@
--- Trackora — Original SQL schema (professor's design)
--- Firestore collections mirror this structure.
+-- Trackora — Original SQL schema 
 
 CREATE TABLE Articles (
     refart      VARCHAR(20) PRIMARY KEY,

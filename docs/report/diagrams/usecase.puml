@@ -1,0 +1,80 @@
+@startuml usecase
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Contrôleur" as CTR
+actor "Livreur" as LIV
+
+rectangle "Trackora" {
+  usecase "S'authentifier" as UC_AUTH
+  usecase "Modifier mes informations" as UC_PROFILE
+  usecase "Changer le mot de passe" as UC_PWD
+  usecase "Changer le thème" as UC_THEME
+  usecase "Se déconnecter" as UC_LOGOUT
+
+  package "Supervision (Contrôleur)" {
+    usecase "Consulter les livraisons" as UC_LIST
+    usecase "Rechercher / filtrer" as UC_SEARCH
+    usecase "Créer une livraison" as UC_CREATE
+    usecase "Modifier une livraison" as UC_EDIT
+    usecase "Confirmer la livraison" as UC_CONFIRM
+    usecase "Annuler la livraison" as UC_CANCEL
+    usecase "Consulter le tableau\nde bord" as UC_DASH
+    usecase "Gérer les livreurs" as UC_MGR
+    usecase "Créer un livreur" as UC_LIV_NEW
+    usecase "Modifier un livreur" as UC_LIV_EDIT
+    usecase "Activer / désactiver\nun livreur" as UC_LIV_TOGGLE
+    usecase "Envoyer un message" as UC_MSG_C
+  }
+
+  package "Tournée (Livreur)" {
+    usecase "Consulter ma tournée\ndu jour" as UC_TOUR
+    usecase "Consulter le détail\nd'une livraison" as UC_DETAIL_L
+    usecase "Mettre à jour le statut" as UC_STATUS
+    usecase "Renseigner un motif\nd'échec" as UC_REASON
+    usecase "Appeler le client" as UC_CALL
+    usecase "Ouvrir l'itinéraire\n(Google Maps)" as UC_MAP
+    usecase "Travailler hors ligne" as UC_OFFLINE
+    usecase "Synchroniser automatiquement" as UC_SYNC
+    usecase "Envoyer un message\nurgent" as UC_URG
+  }
+}
+
+CTR --> UC_AUTH
+LIV --> UC_AUTH
+CTR --> UC_PROFILE
+LIV --> UC_PROFILE
+CTR --> UC_PWD
+LIV --> UC_PWD
+CTR --> UC_THEME
+LIV --> UC_THEME
+CTR --> UC_LOGOUT
+LIV --> UC_LOGOUT
+
+CTR --> UC_LIST
+CTR --> UC_SEARCH
+CTR --> UC_CREATE
+CTR --> UC_EDIT
+CTR --> UC_CONFIRM
+CTR --> UC_CANCEL
+CTR --> UC_DASH
+CTR --> UC_MGR
+CTR --> UC_MSG_C
+UC_MGR ..> UC_LIV_NEW : <<include>>
+UC_MGR ..> UC_LIV_EDIT : <<include>>
+UC_MGR ..> UC_LIV_TOGGLE : <<include>>
+UC_EDIT ..> UC_CONFIRM : <<extend>>
+UC_EDIT ..> UC_CANCEL : <<extend>>
+UC_STATUS ..> UC_REASON : <<include>>\n[non livrée / reportée]
+
+LIV --> UC_TOUR
+LIV --> UC_DETAIL_L
+LIV --> UC_STATUS
+LIV --> UC_CALL
+LIV --> UC_MAP
+LIV --> UC_OFFLINE
+LIV --> UC_URG
+UC_OFFLINE ..> UC_SYNC : <<include>>
+UC_TOUR ..> UC_OFFLINE : <<extend>>
+@enduml
