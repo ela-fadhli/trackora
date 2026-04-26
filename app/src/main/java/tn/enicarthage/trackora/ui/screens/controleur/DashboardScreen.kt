@@ -48,7 +48,6 @@ import tn.enicarthage.trackora.ui.viewmodel.DashboardViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
-    onOpenAbout: () -> Unit,
     viewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -60,9 +59,7 @@ fun DashboardScreen(
             TopAppBar(
                 title = { Text("Tableau de bord") },
                 actions = {
-                    IconButton(onClick = onOpenAbout) {
-                        Icon(Icons.Filled.Info, contentDescription = "À propos")
-                    }
+                    tn.enicarthage.trackora.ui.components.TopBarProfileMenu()
                 }
             )
         }

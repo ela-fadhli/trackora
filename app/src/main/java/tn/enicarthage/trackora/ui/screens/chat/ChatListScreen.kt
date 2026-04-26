@@ -42,7 +42,6 @@ import tn.enicarthage.trackora.util.DateUtils
 @Composable
 fun ChatListScreen(
     onOpenChat: (String) -> Unit,
-    onOpenAbout: () -> Unit,
     viewModel: ChatListViewModel = viewModel(factory = ChatListViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -52,9 +51,7 @@ fun ChatListScreen(
             TopAppBar(
                 title = { Text("Messages") },
                 actions = {
-                    IconButton(onClick = onOpenAbout) {
-                        Icon(Icons.Filled.Info, contentDescription = "À propos")
-                    }
+                    tn.enicarthage.trackora.ui.components.TopBarProfileMenu()
                 }
             )
         }

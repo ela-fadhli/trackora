@@ -45,7 +45,6 @@ import tn.enicarthage.trackora.util.DateUtils
 @Composable
 fun SearchScreen(
     onOpenDelivery: (String) -> Unit,
-    onOpenAbout: () -> Unit,
     viewModel: SearchViewModel = viewModel(factory = SearchViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -56,9 +55,7 @@ fun SearchScreen(
             TopAppBar(
                 title = { Text("Recherche") },
                 actions = {
-                    IconButton(onClick = onOpenAbout) {
-                        Icon(Icons.Filled.Info, contentDescription = "À propos")
-                    }
+                    tn.enicarthage.trackora.ui.components.TopBarProfileMenu()
                 }
             )
         }

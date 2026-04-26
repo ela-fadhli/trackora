@@ -3,6 +3,7 @@ package tn.enicarthage.trackora.ui.navigation
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavType
@@ -11,7 +12,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import tn.enicarthage.trackora.TrackoraApp
-import tn.enicarthage.trackora.ui.screens.about.AboutScreen
+import tn.enicarthage.trackora.ui.components.LocalProfileMenuActions
+import tn.enicarthage.trackora.ui.components.ProfileMenuActions
 import tn.enicarthage.trackora.ui.screens.auth.LoginScreen
 import tn.enicarthage.trackora.ui.screens.chat.ChatConversationScreen
 import tn.enicarthage.trackora.ui.screens.controleur.ControleurHome
@@ -20,6 +22,9 @@ import tn.enicarthage.trackora.ui.screens.controleur.DeliveryFormScreen
 import tn.enicarthage.trackora.ui.screens.controleur.LivreurFormScreen
 import tn.enicarthage.trackora.ui.screens.livreur.LivreurDeliveryDetailScreen
 import tn.enicarthage.trackora.ui.screens.livreur.LivreurHome
+import tn.enicarthage.trackora.ui.screens.profile.ChangePasswordScreen
+import tn.enicarthage.trackora.ui.screens.profile.EditMyInfoScreen
+import tn.enicarthage.trackora.ui.screens.profile.MyProfileScreen
 import tn.enicarthage.trackora.ui.screens.splash.SplashScreen
 import tn.enicarthage.trackora.util.Constants
 
@@ -38,6 +43,21 @@ fun TrackoraNavHost() {
         }
     }
 
+    val profileActions = ProfileMenuActions(
+        isControleur = user?.codeposte == Constants.POSTE_CONTROLEUR,
+        onMyProfile = { navController.navigate(Route.MyProfile.path) },
+        onEditMyInfo = { navController.navigate(Route.EditMyInfo.path) },
+        onChangePassword = { navController.navigate(Route.ChangePassword.path) },
+        onManageLivreurs = { navController.navigate(Route.ControleurLivreurs.path) },
+        onLogout = {
+            container.authRepository.logout()
+            navController.navigate(Route.Login.path) {
+                popUpTo(0) { inclusive = true }
+            }
+        }
+    )
+
+    CompositionLocalProvider(LocalProfileMenuActions provides profileActions) {
     NavHost(
         navController = navController,
         startDestination = Route.Splash.path,
@@ -100,7 +120,6 @@ fun TrackoraNavHost() {
                 onOpenChat = { otherId ->
                     navController.navigate(Route.ChatConversation.build(otherId))
                 },
-                onOpenAbout = { navController.navigate(Route.About.path) },
                 onCreateDelivery = { navController.navigate(Route.DeliveryNew.path) },
                 onAddLivreur = { navController.navigate(Route.LivreurNew.path) },
                 onEditLivreur = { id -> navController.navigate(Route.LivreurEdit.build(id)) }
@@ -120,8 +139,7 @@ fun TrackoraNavHost() {
                     navController.navigate(
                         Route.ChatConversation.build(controleurId, urgent = true)
                     )
-                },
-                onOpenAbout = { navController.navigate(Route.About.path) }
+                }
             )
         }
 
@@ -206,16 +224,15 @@ fun TrackoraNavHost() {
             )
         }
 
-        composable(Route.About.path) {
-            AboutScreen(
-                onBack = { navController.popBackStack() },
-                onLogout = {
-                    container.authRepository.logout()
-                    navController.navigate(Route.Login.path) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                }
-            )
+        composable(Route.MyProfile.path) {
+            MyProfileScreen(onBack = { navController.popBackStack() })
         }
+        composable(Route.EditMyInfo.path) {
+            EditMyInfoScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Route.ChangePassword.path) {
+            ChangePasswordScreen(onBack = { navController.popBackStack() })
+        }
+    }
     }
 }

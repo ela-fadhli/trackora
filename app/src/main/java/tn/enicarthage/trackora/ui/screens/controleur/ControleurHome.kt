@@ -21,7 +21,6 @@ import tn.enicarthage.trackora.ui.screens.chat.ChatListScreen
 fun ControleurHome(
     onOpenDelivery: (String) -> Unit,
     onOpenChat: (String) -> Unit,
-    onOpenAbout: () -> Unit,
     onCreateDelivery: () -> Unit,
     onAddLivreur: () -> Unit,
     onEditLivreur: (String) -> Unit
@@ -44,24 +43,19 @@ fun ControleurHome(
             composable(Route.ControleurLivraisons.path) {
                 LivraisonsListScreen(
                     onOpenDelivery = onOpenDelivery,
-                    onOpenAbout = onOpenAbout,
                     onCreateNew = onCreateDelivery
                 )
             }
             composable(Route.ControleurDashboard.path) {
-                DashboardScreen(onOpenAbout = onOpenAbout)
+                DashboardScreen()
             }
             composable(Route.ControleurMessages.path) {
-                ChatListScreen(
-                    onOpenChat = onOpenChat,
-                    onOpenAbout = onOpenAbout
-                )
+                ChatListScreen(onOpenChat = onOpenChat)
             }
             composable(Route.ControleurLivreurs.path) {
                 LivreursManagementScreen(
                     onAddLivreur = onAddLivreur,
                     onEditLivreur = onEditLivreur,
-                    onOpenAbout = onOpenAbout
                 )
             }
         }

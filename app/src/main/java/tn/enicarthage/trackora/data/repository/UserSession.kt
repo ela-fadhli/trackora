@@ -19,6 +19,16 @@ data class CurrentUser(
     val isLivreur: Boolean get() = codeposte == "LIV"
 }
 
+enum class ThemeMode(val label: String) {
+    LIGHT("Clair"),
+    DARK("Sombre"),
+    SYSTEM("Système");
+
+    companion object {
+        fun fromRaw(raw: String?): ThemeMode = entries.firstOrNull { it.name == raw } ?: SYSTEM
+    }
+}
+
 class UserSession(context: Context) {
     private val prefs = context.applicationContext
         .getSharedPreferences("trackora_session", Context.MODE_PRIVATE)
@@ -26,10 +36,18 @@ class UserSession(context: Context) {
     private val _user = MutableStateFlow<CurrentUser?>(load())
     val user: StateFlow<CurrentUser?> = _user.asStateFlow()
 
+    private val _themeMode = MutableStateFlow(ThemeMode.fromRaw(prefs.getString("theme_mode", null)))
+    val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+
     val current: CurrentUser? get() = _user.value
 
     fun isSeeded(): Boolean = prefs.getBoolean("data_seeded", false)
     fun markSeeded() { prefs.edit { putBoolean("data_seeded", true) } }
+
+    fun setThemeMode(mode: ThemeMode) {
+        prefs.edit { putString("theme_mode", mode.name) }
+        _themeMode.value = mode
+    }
 
     fun setUser(p: Personnel) {
         val cu = CurrentUser(

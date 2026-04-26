@@ -46,7 +46,6 @@ import tn.enicarthage.trackora.util.DateUtils
 fun MaTourneeScreen(
     onOpenDelivery: (String) -> Unit,
     onOpenUrgentChat: () -> Unit,
-    onOpenAbout: () -> Unit,
     viewModel: MaTourneeViewModel = viewModel(factory = MaTourneeViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -65,9 +64,7 @@ fun MaTourneeScreen(
             TopAppBar(
                 title = { Text("Ma tournée — ${DateUtils.formatDisplay(DateUtils.today())}") },
                 actions = {
-                    IconButton(onClick = onOpenAbout) {
-                        Icon(Icons.Filled.Info, contentDescription = "À propos")
-                    }
+                    tn.enicarthage.trackora.ui.components.TopBarProfileMenu()
                 }
             )
         },

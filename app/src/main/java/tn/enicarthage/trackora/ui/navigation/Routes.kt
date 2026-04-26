@@ -44,5 +44,7 @@ sealed class Route(val path: String) {
         const val ARG_TEL = "clientTel"
         const val ARG_URGENT = "urgent"
     }
-    data object About : Route("about")
+    data object MyProfile : Route("profile/me")
+    data object EditMyInfo : Route("profile/edit")
+    data object ChangePassword : Route("profile/password")
 }

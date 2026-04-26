@@ -48,7 +48,6 @@ import tn.enicarthage.trackora.ui.viewmodel.SortMode
 @Composable
 fun LivraisonsListScreen(
     onOpenDelivery: (String) -> Unit,
-    onOpenAbout: () -> Unit,
     onCreateNew: () -> Unit = {},
     viewModel: LivraisonsListViewModel = viewModel(factory = LivraisonsListViewModel.Factory)
 ) {
@@ -74,9 +73,7 @@ fun LivraisonsListScreen(
                             )
                         }
                     }
-                    IconButton(onClick = onOpenAbout) {
-                        Icon(Icons.Filled.Info, contentDescription = "À propos")
-                    }
+                    tn.enicarthage.trackora.ui.components.TopBarProfileMenu()
                 }
             )
         },

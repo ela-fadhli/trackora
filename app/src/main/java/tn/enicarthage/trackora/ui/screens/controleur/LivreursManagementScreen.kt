@@ -55,7 +55,6 @@ import tn.enicarthage.trackora.ui.viewmodel.LivreursViewModel
 fun LivreursManagementScreen(
     onAddLivreur: () -> Unit,
     onEditLivreur: (String) -> Unit,
-    onOpenAbout: () -> Unit,
     viewModel: LivreursViewModel = viewModel(factory = LivreursViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -70,9 +69,7 @@ fun LivreursManagementScreen(
             TopAppBar(
                 title = { Text("Livreurs") },
                 actions = {
-                    IconButton(onClick = onOpenAbout) {
-                        Icon(Icons.Filled.Info, contentDescription = "À propos")
-                    }
+                    tn.enicarthage.trackora.ui.components.TopBarProfileMenu()
                 }
             )
         },
