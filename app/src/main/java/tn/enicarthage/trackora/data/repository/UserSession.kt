@@ -28,6 +28,9 @@ class UserSession(context: Context) {
 
     val current: CurrentUser? get() = _user.value
 
+    fun isSeeded(): Boolean = prefs.getBoolean("data_seeded", false)
+    fun markSeeded() { prefs.edit { putBoolean("data_seeded", true) } }
+
     fun setUser(p: Personnel) {
         val cu = CurrentUser(
             idpers = p.idpers,

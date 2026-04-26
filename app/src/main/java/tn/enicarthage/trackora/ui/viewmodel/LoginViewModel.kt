@@ -19,12 +19,16 @@ data class LoginUiState(
     val loading: Boolean = false,
     val error: String? = null,
     val seedingMessage: String? = null,
-    val signedIn: Personnel? = null
+    val signedIn: Personnel? = null,
+    val showSeedButton: Boolean = false
 )
 
-class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
+class LoginViewModel(
+    private val authRepository: AuthRepository,
+    private val session: tn.enicarthage.trackora.data.repository.UserSession
+) : ViewModel() {
 
-    private val _state = MutableStateFlow(LoginUiState())
+    private val _state = MutableStateFlow(LoginUiState(showSeedButton = !session.isSeeded()))
     val state: StateFlow<LoginUiState> = _state.asStateFlow()
 
     fun onLoginChange(value: String) { _state.value = _state.value.copy(login = value, error = null) }
@@ -60,9 +64,11 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
             val container = TrackoraApp.get().container
             tn.enicarthage.trackora.util.SeedData.seed(container.firestore, container.auth).fold(
                 onSuccess = { count ->
+                    session.markSeeded()
                     _state.value = _state.value.copy(
                         loading = false,
-                        seedingMessage = "$count documents écrits dans Firestore"
+                        seedingMessage = "$count documents écrits dans Firestore",
+                        showSeedButton = false
                     )
                 },
                 onFailure = { e ->
@@ -78,6 +84,7 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
     private fun mapError(e: Throwable): String = when (e) {
         is FirebaseNetworkException -> "Erreur réseau, vérifiez votre connexion"
         is FirebaseAuthException -> "Identifiant ou mot de passe incorrect"
+        is IllegalStateException -> e.message ?: "Erreur de connexion"
         else -> "Erreur de connexion"
     }
 
@@ -86,7 +93,7 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 val container = TrackoraApp.get().container
-                return LoginViewModel(container.authRepository) as T
+                return LoginViewModel(container.authRepository, container.session) as T
             }
         }
     }

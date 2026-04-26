@@ -12,7 +12,8 @@ data class Personnel(
     var d_embauche: String = "",
     var login: String = "",
     var motP: String = "",
-    var codeposte: String = ""
+    var codeposte: String = "",
+    var active: Boolean = true
 ) {
     val fullName: String get() = "$prenompers $nompers".trim()
 }

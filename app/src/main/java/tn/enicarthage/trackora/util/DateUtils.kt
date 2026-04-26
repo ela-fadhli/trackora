@@ -27,4 +27,10 @@ object DateUtils {
         cal.add(java.util.Calendar.DAY_OF_YEAR, -n)
         return fmtDate.format(cal.time)
     }
+
+    fun daysFromNow(n: Int): String {
+        val cal = java.util.Calendar.getInstance()
+        cal.add(java.util.Calendar.DAY_OF_YEAR, n)
+        return fmtDate.format(cal.time)
+    }
 }

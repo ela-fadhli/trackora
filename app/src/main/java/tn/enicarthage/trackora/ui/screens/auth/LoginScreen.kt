@@ -40,7 +40,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import tn.enicarthage.trackora.BuildConfig
 import tn.enicarthage.trackora.data.model.Personnel
 import tn.enicarthage.trackora.ui.viewmodel.LoginViewModel
 
@@ -152,7 +151,7 @@ fun LoginScreen(
                 }
             }
 
-            if (BuildConfig.DEBUG) {
+            if (state.showSeedButton) {
                 Spacer(Modifier.height(24.dp))
                 TextButton(onClick = viewModel::seed, enabled = !state.loading) {
                     Text("Initialiser les données")
