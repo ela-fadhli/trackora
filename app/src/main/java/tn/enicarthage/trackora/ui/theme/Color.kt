@@ -17,6 +17,8 @@ val StatusEnCours = Color(0xFFEF6C00)
 val StatusNonLivree = Color(0xFFC62828)
 val StatusEnAttente = Color(0xFF757575)
 val StatusReportee = Color(0xFF1565C0)
+val StatusConfirmee = Color(0xFF00897B)
+val StatusAnnulee = Color(0xFF9E9E9E)
 
 val UrgentRed = Color(0xFFD32F2F)
 val WarningAmber = Color(0xFFFFB300)

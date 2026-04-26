@@ -15,6 +15,8 @@ data class StatusPalette(
     val nonLivree: Color,
     val enAttente: Color,
     val reportee: Color,
+    val confirmee: Color,
+    val annulee: Color,
     val urgent: Color,
     val warning: Color
 )
@@ -26,6 +28,8 @@ val LocalStatusPalette = staticCompositionLocalOf {
         nonLivree = StatusNonLivree,
         enAttente = StatusEnAttente,
         reportee = StatusReportee,
+        confirmee = StatusConfirmee,
+        annulee = StatusAnnulee,
         urgent = UrgentRed,
         warning = WarningAmber
     )

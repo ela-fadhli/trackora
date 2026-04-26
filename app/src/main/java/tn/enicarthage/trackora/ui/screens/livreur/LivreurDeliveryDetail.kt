@@ -239,7 +239,7 @@ fun LivreurDeliveryDetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    EtatLivraison.entries.forEach { etat ->
+                    EtatLivraison.livreurChoices.forEach { etat ->
                         FilterChip(
                             selected = chosen == etat,
                             onClick = {

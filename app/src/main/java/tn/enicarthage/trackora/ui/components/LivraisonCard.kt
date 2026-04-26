@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.alpha
 import tn.enicarthage.trackora.data.model.EtatLivraison
 import tn.enicarthage.trackora.data.model.LivraisonCom
 import tn.enicarthage.trackora.ui.theme.LocalStatusPalette
@@ -39,10 +40,13 @@ fun LivraisonCard(
 ) {
     val etat = EtatLivraison.fromRaw(livraison.etatliv)
     val palette = LocalStatusPalette.current
+    val cardAlpha = if (etat == EtatLivraison.ANNULEE) 0.55f else 1f
 
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .alpha(cardAlpha),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),

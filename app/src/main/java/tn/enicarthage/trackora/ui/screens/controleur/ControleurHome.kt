@@ -21,7 +21,8 @@ import tn.enicarthage.trackora.ui.screens.chat.ChatListScreen
 fun ControleurHome(
     onOpenDelivery: (String) -> Unit,
     onOpenChat: (String) -> Unit,
-    onOpenAbout: () -> Unit
+    onOpenAbout: () -> Unit,
+    onCreateDelivery: () -> Unit
 ) {
     val tabNav: NavHostController = rememberNavController()
     val container = TrackoraApp.get().container
@@ -41,7 +42,8 @@ fun ControleurHome(
             composable(Route.ControleurLivraisons.path) {
                 LivraisonsListScreen(
                     onOpenDelivery = onOpenDelivery,
-                    onOpenAbout = onOpenAbout
+                    onOpenAbout = onOpenAbout,
+                    onCreateNew = onCreateDelivery
                 )
             }
             composable(Route.ControleurSearch.path) {

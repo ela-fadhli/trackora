@@ -18,6 +18,11 @@ sealed class Route(val path: String) {
         fun build(nocde: String) = "delivery/$nocde"
         const val ARG = "nocde"
     }
+    data object DeliveryNew : Route("delivery/new")
+    data object DeliveryEdit : Route("delivery/{nocde}/edit") {
+        fun build(nocde: String) = "delivery/$nocde/edit"
+        const val ARG = "nocde"
+    }
     data object ChatConversation : Route("chat/{otherId}?commandeRef={commandeRef}&clientTel={clientTel}&urgent={urgent}") {
         fun build(
             otherId: String,

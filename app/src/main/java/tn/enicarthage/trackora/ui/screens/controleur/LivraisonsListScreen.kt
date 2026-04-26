@@ -15,16 +15,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Sort
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.ExperimentalMaterial3Api as ExperimentalMaterial3Api2
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -48,6 +49,7 @@ import tn.enicarthage.trackora.ui.viewmodel.SortMode
 fun LivraisonsListScreen(
     onOpenDelivery: (String) -> Unit,
     onOpenAbout: () -> Unit,
+    onCreateNew: () -> Unit = {},
     viewModel: LivraisonsListViewModel = viewModel(factory = LivraisonsListViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -76,6 +78,13 @@ fun LivraisonsListScreen(
                         Icon(Icons.Filled.Info, contentDescription = "À propos")
                     }
                 }
+            )
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = onCreateNew,
+                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                text = { Text("Nouvelle livraison") }
             )
         }
     ) { padding: PaddingValues ->

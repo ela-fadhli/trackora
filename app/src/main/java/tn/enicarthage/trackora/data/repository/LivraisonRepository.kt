@@ -81,6 +81,63 @@ class LivraisonRepository(
         return d.toObject(LivraisonCom::class.java)?.also { it.nocde = d.id }
     }
 
+    suspend fun create(livraison: LivraisonCom): Result<Unit> = runCatching {
+        require(livraison.nocde.isNotBlank()) { "Numéro de commande requis" }
+        require(livraison.livreur.isNotBlank()) { "Livreur requis" }
+        require(livraison.dateliv.isNotBlank()) { "Date de livraison requise" }
+        val existing = col.document(livraison.nocde).get().await()
+        require(!existing.exists()) { "Une livraison existe déjà pour cette commande" }
+        val etat = EtatLivraison.fromRaw(livraison.etatliv)
+        require(!etat.requiresReason || livraison.remarques.isNotBlank()) {
+            "Une raison est obligatoire pour ce statut"
+        }
+        col.document(livraison.nocde).set(
+            mapOf(
+                "dateliv" to livraison.dateliv,
+                "livreur" to livraison.livreur,
+                "modepay" to livraison.modepay,
+                "etatliv" to livraison.etatliv.ifBlank { EtatLivraison.EN_ATTENTE.raw },
+                "remarques" to (if (etat.requiresReason) livraison.remarques else ""),
+                "ordreLiv" to livraison.ordreLiv
+            )
+        ).await()
+    }
+
+    suspend fun updateMeta(
+        nocde: String,
+        livreurId: String,
+        dateliv: String,
+        modepay: String,
+        ordreLiv: Int,
+        etat: EtatLivraison,
+        remarques: String
+    ): Result<Unit> = runCatching {
+        require(nocde.isNotBlank()) { "Numéro de commande requis" }
+        require(livreurId.isNotBlank()) { "Livreur requis" }
+        require(dateliv.isNotBlank()) { "Date de livraison requise" }
+        require(!etat.requiresReason || remarques.isNotBlank()) {
+            "Une raison est obligatoire pour ce statut"
+        }
+        col.document(nocde).update(
+            mapOf(
+                "livreur" to livreurId,
+                "dateliv" to dateliv,
+                "modepay" to modepay,
+                "ordreLiv" to ordreLiv,
+                "etatliv" to etat.raw,
+                "remarques" to (if (etat.requiresReason) remarques else "")
+            )
+        ).await()
+    }
+
+    suspend fun maxOrdreFor(livreurId: String, date: String): Int {
+        val snap = col
+            .whereEqualTo("livreur", livreurId)
+            .whereEqualTo("dateliv", date)
+            .get().await()
+        return snap.documents.mapNotNull { it.getLong("ordreLiv")?.toInt() }.maxOrNull() ?: 0
+    }
+
     suspend fun updateStatus(nocde: String, etat: EtatLivraison, remarques: String): Result<Unit> = runCatching {
         require(!etat.requiresReason || remarques.isNotBlank()) {
             "Une raison est obligatoire pour ce statut"

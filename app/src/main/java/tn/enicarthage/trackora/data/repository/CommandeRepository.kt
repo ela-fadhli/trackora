@@ -48,4 +48,18 @@ class CommandeRepository(private val firestore: FirebaseFirestore) {
     }
 
     suspend fun computeTotal(nocde: String): Double = getWithArticles(nocde)?.total ?: 0.0
+
+    suspend fun all(): List<Commande> {
+        val snap = firestore.collection("commandes").get().await()
+        return snap.documents.mapNotNull { d ->
+            d.toObject(Commande::class.java)?.also { it.nocde = d.id }
+        }
+    }
+
+    suspend fun commandesWithoutLivraison(): List<Commande> {
+        val all = all()
+        val livIds = firestore.collection("livraisons").get().await()
+            .documents.map { it.id }.toSet()
+        return all.filter { it.nocde !in livIds }
+    }
 }

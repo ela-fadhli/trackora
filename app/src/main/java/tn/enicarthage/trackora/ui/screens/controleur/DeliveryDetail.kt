@@ -19,10 +19,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Message
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -34,7 +36,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +62,7 @@ fun DeliveryDetailScreen(
     nocde: String,
     onBack: () -> Unit,
     onContactLivreur: (String) -> Unit,
+    onEdit: (String) -> Unit = {},
     viewModel: DeliveryDetailViewModel = viewModel(
         factory = DeliveryDetailViewModel.Factory,
         key = "delivery-controleur-$nocde"
@@ -66,6 +72,7 @@ fun DeliveryDetailScreen(
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     val palette = LocalStatusPalette.current
+    var pendingEditConfirm by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.savedToast) {
         state.savedToast?.let { snackbar.showSnackbar(it); viewModel.consumeToast() }
@@ -78,6 +85,17 @@ fun DeliveryDetailScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
+                    }
+                },
+                actions = {
+                    val currentEtat = state.livraison?.let {
+                        EtatLivraison.fromRaw(it.etatliv)
+                    }
+                    IconButton(onClick = {
+                        if (currentEtat?.isTerminal == true) pendingEditConfirm = true
+                        else onEdit(state.nocde)
+                    }) {
+                        Icon(Icons.Filled.Edit, contentDescription = "Modifier")
                     }
                 }
             )
@@ -235,6 +253,23 @@ fun DeliveryDetailScreen(
                 Text("Contacter le livreur")
             }
             Spacer(Modifier.height(12.dp))
+        }
+
+        if (pendingEditConfirm) {
+            AlertDialog(
+                onDismissRequest = { pendingEditConfirm = false },
+                title = { Text("Livraison terminée") },
+                text = { Text("Cette livraison est terminée. Modifier quand même ?") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pendingEditConfirm = false
+                        onEdit(state.nocde)
+                    }) { Text("Modifier") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingEditConfirm = false }) { Text("Annuler") }
+                }
+            )
         }
     }
 }

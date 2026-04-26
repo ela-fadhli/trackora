@@ -7,29 +7,43 @@ import tn.enicarthage.trackora.util.Constants
 
 enum class EtatLivraison(val raw: String, val label: String) {
     EN_ATTENTE(Constants.ETATLIV_EN_ATTENTE, "En attente"),
+    CONFIRMEE(Constants.ETATLIV_CONFIRMEE, "Confirmée"),
     EN_COURS(Constants.ETATLIV_EN_COURS, "En cours"),
     LIVREE(Constants.ETATLIV_LIVREE, "Livrée"),
     NON_LIVREE(Constants.ETATLIV_NON_LIVREE, "Non livrée"),
-    REPORTEE(Constants.ETATLIV_REPORTEE, "Reportée");
+    REPORTEE(Constants.ETATLIV_REPORTEE, "Reportée"),
+    ANNULEE(Constants.ETATLIV_ANNULEE, "Annulée");
 
     val requiresReason: Boolean
         get() = this == NON_LIVREE || this == REPORTEE
+
+    /** States the livreur is allowed to set themselves. */
+    val livreurSelectable: Boolean
+        get() = this != CONFIRMEE && this != ANNULEE
+
+    val isTerminal: Boolean
+        get() = this == LIVREE || this == ANNULEE
 
     @Composable
     fun color(): Color {
         val p = LocalStatusPalette.current
         return when (this) {
             EN_ATTENTE -> p.enAttente
+            CONFIRMEE -> p.confirmee
             EN_COURS -> p.enCours
             LIVREE -> p.livree
             NON_LIVREE -> p.nonLivree
             REPORTEE -> p.reportee
+            ANNULEE -> p.annulee
         }
     }
 
     companion object {
         fun fromRaw(raw: String?): EtatLivraison =
             entries.firstOrNull { it.raw == raw } ?: EN_ATTENTE
+
+        /** States the livreur picker should expose. */
+        val livreurChoices: List<EtatLivraison> = entries.filter { it.livreurSelectable }
     }
 }
 
