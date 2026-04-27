@@ -6,15 +6,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import tn.enicarthage.trackora.TrackoraApp
+import tn.enicarthage.trackora.data.model.Article
 import tn.enicarthage.trackora.data.model.Client
 import tn.enicarthage.trackora.data.model.Commande
 import tn.enicarthage.trackora.data.model.EtatLivraison
+import tn.enicarthage.trackora.data.model.LigCde
 import tn.enicarthage.trackora.data.model.LivraisonCom
 import tn.enicarthage.trackora.data.model.Personnel
 import tn.enicarthage.trackora.data.repository.ClientRepository
@@ -74,25 +78,29 @@ class LivraisonsListViewModel(
 
     private val recentPrefs = context.getSharedPreferences("trackora_recent", Context.MODE_PRIVATE)
     private var queryDebounceJob: Job? = null
+    private var observeJob: Job? = null
+
+    // Lookup tables loaded once at startup; refreshed only on pull-to-refresh.
+    private var clientsById: Map<String, Client> = emptyMap()
+    private var articlesById: Map<String, Article> = emptyMap()
+    private var commandesById: Map<String, Commande> = emptyMap()
+    private var ligByCmd: Map<String, List<LigCde>> = emptyMap()
+    private var livreursById: Map<String, Personnel> = emptyMap()
 
     init {
         _state.value = _state.value.copy(recent = loadRecent())
-        viewModelScope.launch {
-            try {
-                _state.value = _state.value.copy(livreurs = personnelRepository.getLivreurs())
-            } catch (_: Exception) {}
-        }
-        loadRange()
+        viewModelScope.launch { loadLookups() }
+        startObserving()
     }
 
     fun setRange(mode: DateRangeMode) {
         _state.value = _state.value.copy(rangeMode = mode)
-        loadRange()
+        startObserving()
     }
 
     fun setCustomRange(from: String, to: String) {
         _state.value = _state.value.copy(rangeMode = DateRangeMode.CUSTOM, customFrom = from, customTo = to)
-        loadRange()
+        startObserving()
     }
 
     fun setQuery(q: String) {
@@ -116,35 +124,73 @@ class LivraisonsListViewModel(
     fun setModepayFilter(v: String?) { _state.value = _state.value.copy(modepayFilter = v) }
     fun setSort(mode: SortMode) { _state.value = _state.value.copy(sortMode = mode) }
 
-    fun refresh() { loadRange() }
+    fun refresh() {
+        viewModelScope.launch { loadLookups() }
+        startObserving()
+    }
 
     fun pickRecent(q: String) {
         _state.value = _state.value.copy(query = q)
     }
 
-    private fun loadRange() {
+    /** Load all reference data in parallel. ~5 round-trips total, regardless of list size. */
+    private suspend fun loadLookups() = coroutineScope {
+        try {
+            val livreursAsync = async { personnelRepository.getAllLivreurs() }
+            val clientsAsync = async { clientRepository.getAll() }
+            val commandesAsync = async { commandeRepository.all() }
+            val articlesAsync = async { commandeRepository.allArticles() }
+            val ligAsync = async { commandeRepository.allLignesByCommande() }
+
+            val livreurs = livreursAsync.await()
+            livreursById = livreurs.associateBy { it.idpers }
+            clientsById = clientsAsync.await().associateBy { it.noclt }
+            commandesById = commandesAsync.await().associateBy { it.nocde }
+            articlesById = articlesAsync.await()
+            ligByCmd = ligAsync.await()
+
+            _state.value = _state.value.copy(livreurs = livreurs.filter { it.active })
+            // Re-enrich whatever rows are currently shown with the fresh lookup data.
+            val current = _state.value.livraisons.map { it.livraison }
+            if (current.isNotEmpty()) {
+                _state.value = _state.value.copy(livraisons = enrich(current))
+            }
+        } catch (e: Exception) {
+            _state.value = _state.value.copy(error = e.message ?: "Erreur de chargement")
+        }
+    }
+
+    private fun startObserving() {
+        observeJob?.cancel()
         val (from, to) = currentRange()
         _state.value = _state.value.copy(loading = true, error = null)
-        viewModelScope.launch {
+        observeJob = viewModelScope.launch {
             try {
-                val livraisons = livraisonRepository.getAll(from, to)
-                val rows = livraisons.map { liv ->
-                    val livreur = personnelRepository.getById(liv.livreur)
-                    val cmdAndArt = commandeRepository.getWithArticles(liv.nocde)
-                    val client = cmdAndArt?.commande?.noclt?.let { clientRepository.getById(it) }
-                    EnrichedLivraison(
-                        livraison = liv,
-                        livreur = livreur,
-                        client = client,
-                        commande = cmdAndArt?.commande,
-                        total = cmdAndArt?.total ?: 0.0
+                livraisonRepository.observeRange(from, to).collect { list ->
+                    _state.value = _state.value.copy(
+                        livraisons = enrich(list),
+                        loading = false
                     )
                 }
-                _state.value = _state.value.copy(livraisons = rows, loading = false)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(loading = false, error = e.message ?: "Erreur de chargement")
             }
         }
+    }
+
+    private fun enrich(list: List<LivraisonCom>): List<EnrichedLivraison> = list.map { liv ->
+        val cmd = commandesById[liv.nocde]
+        val client = cmd?.noclt?.let { clientsById[it] }
+        val total = ligByCmd[liv.nocde].orEmpty().sumOf { l ->
+            (articlesById[l.refart]?.prixV ?: 0.0) * l.qtecde
+        }
+        EnrichedLivraison(
+            livraison = liv,
+            livreur = livreursById[liv.livreur],
+            client = client,
+            commande = cmd,
+            total = total
+        )
     }
 
     private fun currentRange(): Pair<String, String> = when (_state.value.rangeMode) {

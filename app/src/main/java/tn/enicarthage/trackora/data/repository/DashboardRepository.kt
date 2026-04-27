@@ -1,5 +1,7 @@
 package tn.enicarthage.trackora.data.repository
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import tn.enicarthage.trackora.data.model.EtatLivraison
 import tn.enicarthage.trackora.data.model.LivraisonCom
 import tn.enicarthage.trackora.util.DateUtils
@@ -35,16 +37,17 @@ class DashboardRepository(
     suspend fun snapshot(
         dateFrom: String = DateUtils.today(),
         dateTo: String = DateUtils.today()
-    ): DashboardSnapshot {
-        val livraisons = livraisonRepository.getAll(dateFrom, dateTo)
-        val livreurs = personnelRepository.getLivreurs().associateBy { it.idpers }
-        val commandes = livraisons.map { it.nocde }
-            .distinct()
-            .mapNotNull { commandeRepository.getById(it) }
-            .associateBy { it.nocde }
-        val clientIds = commandes.values.map { it.noclt }.distinct()
-        val clients = clientIds.mapNotNull { clientRepository.getById(it) }
-            .associateBy { it.noclt }
+    ): DashboardSnapshot = coroutineScope {
+        // 4 parallel reads instead of N+1 sequential ones.
+        val livraisonsAsync = async { livraisonRepository.getAll(dateFrom, dateTo) }
+        val livreursAsync = async { personnelRepository.getAllLivreurs().associateBy { it.idpers } }
+        val commandesAsync = async { commandeRepository.all().associateBy { it.nocde } }
+        val clientsAsync = async { clientRepository.getAll().associateBy { it.noclt } }
+
+        val livraisons = livraisonsAsync.await()
+        val livreurs = livreursAsync.await()
+        val commandes = commandesAsync.await()
+        val clients = clientsAsync.await()
 
         val byEtat = livraisons.groupBy { EtatLivraison.fromRaw(it.etatliv) }
             .mapValues { it.value.size }
@@ -66,7 +69,7 @@ class DashboardRepository(
             }
             .sortedByDescending { it.total }
 
-        return DashboardSnapshot(
+        DashboardSnapshot(
             total = livraisons.size,
             livrees = byEtat[EtatLivraison.LIVREE] ?: 0,
             nonLivrees = byEtat[EtatLivraison.NON_LIVREE] ?: 0,

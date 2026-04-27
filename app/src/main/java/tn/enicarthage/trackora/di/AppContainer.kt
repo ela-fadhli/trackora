@@ -3,6 +3,8 @@ package tn.enicarthage.trackora.di
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.firestoreSettings
+import com.google.firebase.firestore.persistentCacheSettings
 import tn.enicarthage.trackora.data.local.AppDatabase
 import tn.enicarthage.trackora.data.remote.NetworkMonitor
 import tn.enicarthage.trackora.data.repository.AuthRepository
@@ -17,7 +19,15 @@ import tn.enicarthage.trackora.data.repository.UserSession
 
 class AppContainer(context: Context) {
     val auth: FirebaseAuth = FirebaseAuth.getInstance()
-    val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
+    val firestore: FirebaseFirestore = FirebaseFirestore.getInstance().apply {
+        // Persistent cache makes repeat reads instant and lets Firestore serve
+        // queries from disk while a fresh network response is in flight.
+        firestoreSettings = firestoreSettings {
+            setLocalCacheSettings(
+                persistentCacheSettings { }
+            )
+        }
+    }
     val db: AppDatabase = AppDatabase.get(context)
     val session = UserSession(context)
     val networkMonitor = NetworkMonitor(context)

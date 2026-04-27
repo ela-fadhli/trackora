@@ -13,25 +13,21 @@ docs/report/
 └── interfaces/             # captures d'écran (à fournir)
 ```
 
-## Étape 1 — Générer les diagrammes (PlantUML)
-
-PNG (par défaut, attendu par `report.tex`) :
+## Étape 1 — Générer les diagrammes (PlantUML, SVG)
 
 ```bash
 cd docs/report
-plantuml -tpng diagrams/*.puml
-```
-
-SVG si tu préfères, puis adapte les `.png` en `.svg` dans `report.tex` :
-
-```bash
 plantuml -tsvg diagrams/*.puml
 ```
 
-Si PlantUML n'est pas installé :
-- `apt install plantuml` (Debian/Ubuntu)
-- ou IntelliJ IDEA + plugin PlantUML
-- ou éditeur en ligne https://www.plantuml.com/plantuml/
+`report.tex` consomme les SVG via `\includesvg` (paquet `svg`). Pour
+compiler le PDF il faut donc :
+
+- **Inkscape** installé (le paquet `svg` l'appelle pour convertir)
+- compiler avec `--shell-escape` : `pdflatex --shell-escape report.tex`
+
+Si PlantUML n'est pas installé : `apt install plantuml` (Debian/Ubuntu),
+ou IntelliJ IDEA + plugin PlantUML, ou https://www.plantuml.com/plantuml/.
 
 ## Étape 2 — Déposer les captures d'écran
 
@@ -62,9 +58,12 @@ référencés depuis `report.tex`) :
 
 ```bash
 cd docs/report
-pdflatex report.tex
-pdflatex report.tex   # 2e passe pour la table des matières et les références
+pdflatex --shell-escape report.tex
+pdflatex --shell-escape report.tex   # 2e passe pour la TOC
 ```
+
+`--shell-escape` est requis car le paquet `svg` invoque Inkscape pour
+convertir les SVG en PDF lors de la compilation.
 
 Le PDF final est `report.pdf`.
 

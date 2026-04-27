@@ -1,10 +1,14 @@
 package tn.enicarthage.trackora.data.repository
 
+import android.util.Log
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.tasks.await
 import tn.enicarthage.trackora.data.local.AppDatabase
 import tn.enicarthage.trackora.data.local.ClientEntity
@@ -57,6 +61,26 @@ class LivraisonRepository(
                 trySend(list.sortedBy { it.ordreLiv })
             }
         awaitClose { reg.remove() }
+    }.catch { e ->
+        Log.w("LivraisonRepository", "observeForDate failed: ${e.message}", e)
+    }
+
+    /** Real-time listener on a date range. Emits empty + logs on error
+     *  rather than crashing the composition. */
+    fun observeRange(from: String, to: String): Flow<List<LivraisonCom>> = callbackFlow {
+        val reg: ListenerRegistration = col
+            .whereGreaterThanOrEqualTo("dateliv", from)
+            .whereLessThanOrEqualTo("dateliv", to)
+            .addSnapshotListener { snap, err ->
+                if (err != null) { close(err); return@addSnapshotListener }
+                val list = snap?.documents?.mapNotNull { d ->
+                    d.toObject(LivraisonCom::class.java)?.also { it.nocde = d.id }
+                } ?: emptyList()
+                trySend(list)
+            }
+        awaitClose { reg.remove() }
+    }.catch { e ->
+        Log.w("LivraisonRepository", "observeRange failed: ${e.message}", e)
     }
 
     fun observeForLivreurToday(livreurId: String): Flow<List<LivraisonCom>> = callbackFlow {
@@ -74,6 +98,8 @@ class LivraisonRepository(
                 trySend(list.sortedBy { it.ordreLiv })
             }
         awaitClose { reg.remove() }
+    }.catch { e ->
+        Log.w("LivraisonRepository", "observeForLivreurToday failed: ${e.message}", e)
     }
 
     suspend fun getById(nocde: String): LivraisonCom? {
@@ -171,46 +197,63 @@ class LivraisonRepository(
         return list
     }
 
-    suspend fun syncToRoom(livreurId: String) {
+    suspend fun syncToRoom(livreurId: String) = coroutineScope {
         val today = DateUtils.today()
-        val livraisons = col
-            .whereEqualTo("livreur", livreurId)
-            .whereEqualTo("dateliv", today)
-            .get().await()
-            .documents
-            .mapNotNull { d ->
-                d.toObject(LivraisonCom::class.java)?.also { it.nocde = d.id }
-            }
+
+        // Fetch livraisons + all reference data in parallel (4 round-trips total).
+        val livraisonsAsync = async {
+            col.whereEqualTo("livreur", livreurId)
+                .whereEqualTo("dateliv", today)
+                .get().await()
+                .documents.mapNotNull { d ->
+                    d.toObject(LivraisonCom::class.java)?.also { it.nocde = d.id }
+                }
+        }
+        val commandesAsync = async {
+            firestore.collection("commandes").get().await()
+                .documents.mapNotNull { d ->
+                    d.toObject(Commande::class.java)?.also { it.nocde = d.id }
+                }.associateBy { it.nocde }
+        }
+        val articlesAsync = async {
+            firestore.collection("articles").get().await()
+                .documents.mapNotNull { d ->
+                    d.toObject(Article::class.java)?.also { it.refart = d.id }
+                }.associateBy { it.refart }
+        }
+        val ligByCmdAsync = async {
+            firestore.collection("ligcdes").get().await()
+                .documents.mapNotNull { d ->
+                    d.toObject(LigCde::class.java)?.also { it.id = d.id }
+                }.groupBy { it.nocde }
+        }
+        val clientsAsync = async {
+            firestore.collection("clients").get().await()
+                .documents.mapNotNull { d ->
+                    d.toObject(Client::class.java)?.also { it.noclt = d.id }
+                }.associateBy { it.noclt }
+        }
+
+        val livraisons = livraisonsAsync.await()
+        val commandesById = commandesAsync.await()
+        val articlesById = articlesAsync.await()
+        val ligByCmd = ligByCmdAsync.await()
+        val clientsById = clientsAsync.await()
 
         db.livraisonDao().clearForLivreurDate(livreurId, today)
         db.livraisonDao().insertAll(livraisons.map { it.toEntity() })
 
-        val commandeIds = livraisons.map { it.nocde }
-        val commandes = mutableListOf<Commande>()
-        val ligEntities = mutableListOf<LigCdeEntity>()
-        val clientIds = mutableSetOf<String>()
-        val articleCache = mutableMapOf<String, Article>()
+        val commandeIds = livraisons.map { it.nocde }.toSet()
+        val commandes = commandeIds.mapNotNull { commandesById[it] }
+        val clientIds = commandes.map { it.noclt }.toSet()
 
-        for (id in commandeIds) {
-            val cmdDoc = firestore.collection("commandes").document(id).get().await()
-            val cmd = cmdDoc.toObject(Commande::class.java)?.also { it.nocde = cmdDoc.id }
-            if (cmd != null) {
-                commandes.add(cmd)
-                clientIds.add(cmd.noclt)
-            }
-            val ligSnap = firestore.collection("ligcdes")
-                .whereEqualTo("nocde", id).get().await()
-            for (lDoc in ligSnap.documents) {
-                val l = lDoc.toObject(LigCde::class.java) ?: continue
-                val art = articleCache.getOrPut(l.refart) {
-                    val a = firestore.collection("articles").document(l.refart).get().await()
-                        .toObject(Article::class.java) ?: Article(refart = l.refart)
-                    a.refart = l.refart
-                    a
-                }
-                ligEntities += LigCdeEntity(
-                    nocde = id, refart = l.refart,
-                    designation = art.designation, prixV = art.prixV,
+        val ligEntities = commandeIds.flatMap { cmdId ->
+            ligByCmd[cmdId].orEmpty().map { l ->
+                val art = articlesById[l.refart]
+                LigCdeEntity(
+                    nocde = cmdId, refart = l.refart,
+                    designation = art?.designation.orEmpty(),
+                    prixV = art?.prixV ?: 0.0,
                     qtecde = l.qtecde
                 )
             }
@@ -220,16 +263,11 @@ class LivraisonRepository(
         })
         db.ligCdeDao().insertAll(ligEntities)
 
-        val clientList = mutableListOf<ClientEntity>()
-        for (cid in clientIds) {
-            val c = firestore.collection("clients").document(cid).get().await()
-                .toObject(Client::class.java)
-            if (c != null) {
-                clientList += ClientEntity(
-                    cid, c.nomclt, c.prenomclt, c.adrclt, c.villeclt,
-                    c.code_postal, c.telclt, c.adrmail
-                )
-            }
+        val clientList = clientIds.mapNotNull { clientsById[it] }.map { c ->
+            ClientEntity(
+                c.noclt, c.nomclt, c.prenomclt, c.adrclt, c.villeclt,
+                c.code_postal, c.telclt, c.adrmail
+            )
         }
         db.clientDao().insertAll(clientList)
     }

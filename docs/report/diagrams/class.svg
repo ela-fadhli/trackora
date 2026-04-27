@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="964px" preserveAspectRatio="none" style="width:762px;height:964px;" version="1.1" viewBox="0 0 762 964" width="762px" zoomAndPan="magnify"><defs/><g><!--MD5=[16fcefad6c27c908b4461b7838166ff5]
+class Poste--><rect fill="#FEFECE" height="87.2898" id="Poste" style="stroke: #A80036; stroke-width: 1.5;" width="113" x="497" y="602.5"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="31" x="538" y="620.3281">Poste</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="498" x2="609" y1="628.8441" y2="628.8441"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="101" x="503" y="644.603">+codeposte : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="78" x="503" y="659.5849">+libelle : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="61" x="503" y="674.5668">+indice : Int</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="498" x2="609" y1="681.7898" y2="681.7898"/><!--MD5=[329dee024e8df9ea0ceaa21e884553a6]
+class Personnel--><rect fill="#FEFECE" height="222.1268" id="Personnel" style="stroke: #A80036; stroke-width: 1.5;" width="125" x="491" y="264"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="56" x="525.5" y="281.8281">Personnel</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="492" x2="615" y1="290.3441" y2="290.3441"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="80" x="497" y="306.103">+idpers : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="94" x="497" y="321.0849">+nompers : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="112" x="497" y="336.0668">+prenompers : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="88" x="497" y="351.0487">+adrpers : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="91" x="497" y="366.0306">+villepers : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="83" x="497" y="381.0125">+telpers : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="113" x="497" y="395.9944">+d_embauche : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="74" x="497" y="410.9762">+login : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="75" x="497" y="425.9581">+motP : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="101" x="497" y="440.94">+codeposte : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="88" x="497" y="455.9219">+active : Boolean</text><line style="stroke: #A80036; stroke-width: 1.0;" x1="492" x2="615" y1="463.1449" y2="463.1449"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="100" x="497" y="478.9038">+fullName() : String</text><!--MD5=[ed6624c6556d5e7b1bd23032162d20b7]
+class Client--><rect fill="#FEFECE" height="162.1992" id="Client" style="stroke: #A80036; stroke-width: 1.5;" width="121" x="210" y="565"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="32" x="254.5" y="582.8281">Client</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="211" x2="330" y1="591.3441" y2="591.3441"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="73" x="216" y="607.103">+noclt : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="83" x="216" y="622.0849">+nomclt : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="101" x="216" y="637.0668">+prenomclt : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="77" x="216" y="652.0487">+adrclt : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="80" x="216" y="667.0306">+villeclt : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="109" x="216" y="682.0125">+code_postal : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="72" x="216" y="696.9944">+telclt : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="87" x="216" y="711.9762">+adrmail : String</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="211" x2="330" y1="719.1992" y2="719.1992"/><!--MD5=[d22815ff63be9cac9a63f8d1ea27d033]
+class Article--><rect fill="#FEFECE" height="147.2173" id="Article" style="stroke: #A80036; stroke-width: 1.5;" width="121" x="351" y="806"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="36" x="393.5" y="823.8281">Article</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="352" x2="471" y1="832.3441" y2="832.3441"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="77" x="357" y="848.103">+refart : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="109" x="357" y="863.0849">+designation : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="81" x="357" y="878.0668">+prixA : Double</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="81" x="357" y="893.0487">+prixV : Double</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="94" x="357" y="908.0306">+codetva : Double</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="96" x="357" y="923.0125">+categorie : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="62" x="357" y="937.9944">+qtestk : Int</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="352" x2="471" y1="945.2173" y2="945.2173"/><!--MD5=[67795369a0169a6ec527a79565ea23e1]
+class Commande--><rect fill="#FEFECE" height="102.2717" id="Commande" style="stroke: #A80036; stroke-width: 1.5;" width="100" x="355.5" y="324"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="65" x="373" y="341.8281">Commande</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="356.5" x2="454.5" y1="350.3441" y2="350.3441"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="79" x="361.5" y="366.103">+nocde : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="73" x="361.5" y="381.0849">+noclt : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="88" x="361.5" y="396.0668">+datecde : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="85" x="361.5" y="411.0487">+etatcde : String</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="356.5" x2="454.5" y1="418.2717" y2="418.2717"/><!--MD5=[3c10f203b06989ae686958386552016b]
+class LigCde--><rect fill="#FEFECE" height="87.2898" id="LigCde" style="stroke: #A80036; stroke-width: 1.5;" width="91" x="366" y="602.5"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="38" x="392.5" y="620.3281">LigCde</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="367" x2="456" y1="628.8441" y2="628.8441"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="79" x="372" y="644.603">+nocde : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="77" x="372" y="659.5849">+refart : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="65" x="372" y="674.5668">+qtecde : Int</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="367" x2="456" y1="681.7898" y2="681.7898"/><!--MD5=[64755a59bb6baec129c43e80912e8de8]
+class LivraisonCom--><rect fill="#FEFECE" height="147.2173" id="LivraisonCom" style="stroke: #A80036; stroke-width: 1.5;" width="116" x="300.5" y="23"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="76" x="320.5" y="40.8281">LivraisonCom</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="301.5" x2="415.5" y1="49.3441" y2="49.3441"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="79" x="306.5" y="65.103">+nocde : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="82" x="306.5" y="80.0849">+dateliv : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="82" x="306.5" y="95.0668">+livreur : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="96" x="306.5" y="110.0487">+modepay : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="79" x="306.5" y="125.0306">+etatliv : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="104" x="306.5" y="140.0125">+remarques : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="75" x="306.5" y="154.9944">+ordreLiv : Int</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="301.5" x2="415.5" y1="162.2173" y2="162.2173"/><!--MD5=[bea5b0d46523efab5ea1c1d339f396f0]
+class Message--><rect fill="#FEFECE" height="177.1811" id="Message" style="stroke: #A80036; stroke-width: 1.5;" width="134" x="504.5" y="8"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="51" x="546" y="25.8281">Message</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="505.5" x2="637.5" y1="34.3441" y2="34.3441"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="57" x="510.5" y="50.103">+id : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="94" x="510.5" y="65.0849">+senderId : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="100" x="510.5" y="80.0668">+receiverId : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="87" x="510.5" y="95.0487">+content : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="97" x="510.5" y="110.0306">+timestamp : Long</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="70" x="510.5" y="125.0125">+type : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="122" x="510.5" y="139.9944">+commandeRef : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="90" x="510.5" y="154.9762">+clientTel : String</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="82" x="510.5" y="169.9581">+read : Boolean</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="505.5" x2="637.5" y1="177.1811" y2="177.1811"/><!--MD5=[06c26ebcf5fbfb8279e5784131a16e07]
+class EtatLivraison--><rect fill="#FEFECE" height="192.163" id="EtatLivraison" style="stroke: #A80036; stroke-width: 1.5;" width="163" x="6" y="279"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="72" x="51.5" y="296.8281">EtatLivraison</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="7" x2="168" y1="305.3441" y2="305.3441"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="64" x="12" y="321.103">EN_ATTENTE</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="63" x="12" y="336.0849">CONFIRMEE</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="56" x="12" y="351.0668">EN_COURS</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="36" x="12" y="366.0487">LIVREE</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="66" x="12" y="381.0306">NON_LIVREE</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="54" x="12" y="396.0125">REPORTEE</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="49" x="12" y="410.9944">ANNULEE</text><line style="stroke: #A80036; stroke-width: 1.0;" x1="7" x2="168" y1="418.2173" y2="418.2173"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="146" x="12" y="433.9762">+requiresReason() : Boolean</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="151" x="12" y="448.9581">+livreurSelectable() : Boolean</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="118" x="12" y="463.94">+isTerminal() : Boolean</text><!--MD5=[30edf077f55fcb8670ffa3d8bf10480d]
+class NonDeliveryReason--><rect fill="#FEFECE" height="132.2354" id="NonDeliveryReason" style="stroke: #A80036; stroke-width: 1.5;" width="116" x="204.5" y="309"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="110" x="207.5" y="326.8281">NonDeliveryReason</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="205.5" x2="319.5" y1="335.3441" y2="335.3441"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="70" x="210.5" y="351.103">INJOIGNABLE</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="33" x="210.5" y="366.0849">REFUS</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="46" x="210.5" y="381.0668">ADRESSE</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="40" x="210.5" y="396.0487">ABSENT</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="72" x="210.5" y="411.0306">ENDOMMAGE</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="34" x="210.5" y="426.0125">AUTRE</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="205.5" x2="319.5" y1="433.2354" y2="433.2354"/><!--MD5=[1cf10f240f3089c87a5c32a4bdb2d1b8]
+class ThemeMode--><rect fill="#FEFECE" height="87.2898" id="ThemeMode" style="stroke: #A80036; stroke-width: 1.5;" width="77" x="674" y="53"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="71" x="677" y="70.8281">ThemeMode</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="675" x2="750" y1="79.3441" y2="79.3441"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="32" x="680" y="95.103">LIGHT</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="29" x="680" y="110.0849">DARK</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="40" x="680" y="125.0668">SYSTEM</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="675" x2="750" y1="132.2898" y2="132.2898"/><!--MD5=[63d027d229c1c3eef58d13952b22e89e]
+link Personnel to Poste--><path d="M553.5,486.19 C553.5,524.87 553.5,566.32 553.5,597.17 " fill="none" id="Personnel-&gt;Poste" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="553.5,602.42,557.5,593.42,553.5,597.42,549.5,593.42,553.5,602.42" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="63" x="554.5" y="530.897">codeposte</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="546.2648" y="508.1481">1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="545.9203" y="590.7257">1</text><!--MD5=[0face615672aa7d08844929e5767e27b]
+link Commande to Client--><path d="M380.27,426.28 C361.38,463.92 335.1,516.28 312.99,560.33 " fill="none" id="Commande-&gt;Client" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="310.73,564.84,318.3406,558.5887,312.9718,560.3707,311.1898,555.0019,310.73,564.84" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="30" x="334.5" y="530.897">noclt</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="369.4094" y="448.2391">1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="307.2308" y="553.2154">1</text><!--MD5=[a3ae5f3a873ae4480c00edd6739c2dce]
+link Commande to LigCde--><path d="M406.62,426.28 C407.71,475.29 409.36,549.25 410.44,597.34 " fill="none" id="Commande-&gt;LigCde" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="410.55,602.49,414.3433,593.4009,410.4357,597.4913,406.3454,593.5838,410.55,602.49" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="37" x="409.5" y="530.897">nocde</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="399.3002" y="448.2391">1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="20" x="388.7364" y="590.8073">0..*</text><!--MD5=[47b5c0e6b397bc4650f8b1620921be66]
+link LigCde to Article--><path d="M411.5,689.73 C411.5,720.74 411.5,763.56 411.5,800.58 " fill="none" id="LigCde-&gt;Article" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="411.5,806,415.5,797,411.5,801,407.5,797,411.5,806" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="33" x="412.5" y="771.897">refart</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="20" x="389.9688" y="711.6566">0..*</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="404.1172" y="793.955">1</text><!--MD5=[5acb3d4acae83c2ef6d553d8f5c77868]
+link LivraisonCom to Commande--><path d="M370.85,170.15 C378.74,216.58 388.82,275.87 396.07,318.52 " fill="none" id="LivraisonCom-&gt;Commande" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="396.94,323.64,399.3657,314.0945,396.0972,318.7115,391.4801,315.4431,396.94,323.64" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="37" x="381.5" y="229.897">nocde</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="364.7212" y="192.1577">1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="388.2441" y="312.1497">1</text><!--MD5=[e2f6dfb0f3de050362eb4309b9f9fb83]
+link LivraisonCom to Personnel--><path d="M409.73,170.15 C433.64,204.05 462.39,244.8 487.87,280.93 " fill="none" id="LivraisonCom-&gt;Personnel" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="490.96,285.32,489.0351,275.6611,488.0755,281.236,482.5006,280.2763,490.96,285.32" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="38" x="450.5" y="229.897">livreur</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="20" x="393.7886" y="192.1577">0..*</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="475.9114" y="270.2866">1</text><!--MD5=[b083cab237955597983c5a9a723e69a3]
+link Message to Personnel--><path d="M550.77,185.08 C549.02,195.12 547.53,205.25 546.5,215 C545.01,229.2 544.4,244.14 544.39,258.94 " fill="none" id="Message-&gt;Personnel" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="544.4,263.96,548.3485,254.9373,544.3714,258.9601,540.3486,254.983,544.4,263.96" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="53" x="547.5" y="229.897">senderId</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="541.7635" y="207.0382">1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="536.4747" y="252.0996">1</text><!--MD5=[b083cab237955597983c5a9a723e69a3]
+link Message to Personnel--><path d="M604.6,185.24 C607.47,201.38 608.35,218.14 605.5,234 C604.04,242.14 602.13,250.42 599.92,258.68 " fill="none" id="Message-&gt;Personnel-1" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="598.5,263.82,604.7443,256.2036,599.8264,258.9992,597.0309,254.0813,598.5,263.82" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="59" x="607.5" y="229.897">receiverId</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="600.0513" y="207.2114">1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="7" x="594.418" y="252.3224">1</text><!--MD5=[1c38402dac3df9593b8a0f8f09804a4b]
+link LivraisonCom to EtatLivraison--><path d="M300.19,152.03 C266.43,184.08 223.43,225.71 186.5,264 C181.95,268.72 177.33,273.58 172.69,278.53 " fill="none" id="LivraisonCom-&gt;EtatLivraison" style="stroke: #A80036; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#A80036" points="169.14,282.32,178.2211,278.5077,172.5668,278.679,172.3955,273.0247,169.14,282.32" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="37" x="234.5" y="229.897">etatliv</text><!--MD5=[ff8e9281260f47d3f2938ad233d46803]
+link LivraisonCom to NonDeliveryReason--><path d="M321.89,170.27 C315.27,184.88 308.8,200.27 303.5,215 C293.24,243.54 284.43,275.81 277.63,303.79 " fill="none" id="LivraisonCom-&gt;NonDeliveryReason" style="stroke: #A80036; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#A80036" points="276.39,308.97,282.3668,301.142,277.5487,304.1061,274.5846,299.288,276.39,308.97" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="65" x="304.5" y="229.897">remarques</text><!--MD5=[412546ce7cb1c0aa0fb897b65672c8c4]
+@startuml class
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+
+class Poste {
+  + codeposte : String
+  + libelle : String
+  + indice : Int
+}
+
+class Personnel {
+  + idpers : String
+  + nompers : String
+  + prenompers : String
+  + adrpers : String
+  + villepers : String
+  + telpers : String
+  + d_embauche : String
+  + login : String
+  + motP : String
+  + codeposte : String
+  + active : Boolean
+  - -
+  + fullName() : String
+}
+
+class Client {
+  + noclt : String
+  + nomclt : String
+  + prenomclt : String
+  + adrclt : String
+  + villeclt : String
+  + code_postal : String
+  + telclt : String
+  + adrmail : String
+}
+
+class Article {
+  + refart : String
+  + designation : String
+  + prixA : Double
+  + prixV : Double
+  + codetva : Double
+  + categorie : String
+  + qtestk : Int
+}
+
+class Commande {
+  + nocde : String
+  + noclt : String
+  + datecde : String
+  + etatcde : String
+}
+
+class LigCde {
+  + nocde : String
+  + refart : String
+  + qtecde : Int
+}
+
+class LivraisonCom {
+  + nocde : String
+  + dateliv : String
+  + livreur : String
+  + modepay : String
+  + etatliv : String
+  + remarques : String
+  + ordreLiv : Int
+}
+
+class Message {
+  + id : String
+  + senderId : String
+  + receiverId : String
+  + content : String
+  + timestamp : Long
+  + type : String
+  + commandeRef : String
+  + clientTel : String
+  + read : Boolean
+}
+
+enum EtatLivraison {
+  EN_ATTENTE
+  CONFIRMEE
+  EN_COURS
+  LIVREE
+  NON_LIVREE
+  REPORTEE
+  ANNULEE
+  - -
+  + requiresReason() : Boolean
+  + livreurSelectable() : Boolean
+  + isTerminal() : Boolean
+}
+
+enum NonDeliveryReason {
+  INJOIGNABLE
+  REFUS
+  ADRESSE
+  ABSENT
+  ENDOMMAGE
+  AUTRE
+}
+
+enum ThemeMode {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+Personnel "1" - -> "1" Poste : codeposte
+Commande "1" - -> "1" Client : noclt
+Commande "1" - -> "0..*" LigCde : nocde
+LigCde "0..*" - -> "1" Article : refart
+LivraisonCom "1" - -> "1" Commande : nocde
+LivraisonCom "0..*" - -> "1" Personnel : livreur
+Message "1" - -> "1" Personnel : senderId
+Message "1" - -> "1" Personnel : receiverId
+LivraisonCom ..> EtatLivraison : etatliv
+LivraisonCom ..> NonDeliveryReason : remarques
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 11:22:07 CET 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.2+10-Ubuntu-124.04
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

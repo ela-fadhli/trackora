@@ -1,60 +1,65 @@
 @startuml architecture
 skinparam shadowing false
 skinparam componentStyle rectangle
+skinparam linetype ortho
 
-package "Application Trackora (Kotlin / Jetpack Compose)" {
-  package "UI" {
-    [Écrans Compose] as UI
-    [ViewModels (StateFlow)] as VM
+node "Application Trackora" as APP {
+  frame "UI" as UI_FRAME {
+    component "Ecrans Compose"     as UI
+    component "ViewModels (StateFlow)" as VM
   }
-  package "Domain / Repositories" {
-    [AuthRepository] as AUTH
-    [PersonnelRepository] as PR
-    [LivraisonRepository] as LR
-    [CommandeRepository] as CR
-    [ClientRepository] as CLR
-    [MessageRepository] as MR
-    [DashboardRepository] as DR
-    [SyncManager] as SM
-    [UserSession (SharedPreferences)] as US
+
+  frame "Domaine / Repositories" as DOMAIN_FRAME {
+    component "AuthRepository"      as AUTH
+    component "PersonnelRepository" as PR
+    component "LivraisonRepository" as LR
+    component "CommandeRepository"  as CR
+    component "ClientRepository"    as CLR
+    component "MessageRepository"   as MR
+    component "DashboardRepository" as DR
+    component "SyncManager"         as SM
+    component "UserSession"         as US
   }
-  package "Data Sources" {
-    database "Room DB" as ROOM
-    [NetworkMonitor] as NM
+
+  frame "Sources de donnees" as DATA_FRAME {
+    database  "Room DB"        as ROOM
+    component "NetworkMonitor" as NM
   }
 }
 
-cloud "Firebase" {
-  [Firebase Authentication] as FBAUTH
-  database "Cloud Firestore" as FS
-  [Firebase Cloud Messaging] as FCM
+cloud "Firebase" as FIREBASE {
+  component "Firebase Authentication" as FBAUTH
+  database  "Cloud Firestore"         as FS
+  component "Firebase Cloud Messaging" as FCM
 }
 
-UI --> VM
-VM --> AUTH
-VM --> PR
-VM --> LR
-VM --> CR
-VM --> CLR
-VM --> MR
-VM --> DR
-VM --> SM
-VM --> US
+UI  --> VM
+VM  --> AUTH
+VM  --> PR
+VM  --> LR
+VM  --> CR
+VM  --> CLR
+VM  --> MR
+VM  --> DR
+VM  --> SM
+VM  --> US
+
 AUTH --> FBAUTH
 AUTH --> FS
-PR --> FS
-PR --> FBAUTH
-LR --> FS
-LR --> ROOM
-CR --> FS
-CLR --> FS
-MR --> FS
-DR --> LR
-DR --> PR
-DR --> CR
-DR --> CLR
-SM --> LR
-SM --> NM
-SM --> US
+PR   --> FS
+PR   --> FBAUTH
+LR   --> FS
+LR   --> ROOM
+CR   --> FS
+CLR  --> FS
+MR   --> FS
+DR   --> LR
+DR   --> PR
+DR   --> CR
+DR   --> CLR
+SM   --> LR
+SM   --> NM
+SM   --> US
+
 FCM --> UI : notifications push
 @enduml
