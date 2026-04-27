@@ -17,26 +17,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -48,10 +42,8 @@ import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -86,7 +78,6 @@ fun LivraisonsListScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val rows = viewModel.visibleRows()
-    var sortMenuOpen by remember { mutableStateOf(false) }
     var filtersOpen by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -94,24 +85,11 @@ fun LivraisonsListScreen(
             TopAppBar(
                 title = { Text("Livraisons") },
                 actions = {
-                    IconButton(onClick = { sortMenuOpen = true }) {
-                        Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Trier")
-                    }
-                    DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
-                        SortMode.values().forEach { mode ->
-                            DropdownMenuItem(
-                                text = { Text("Trier par ${mode.label.lowercase()}") },
-                                onClick = { viewModel.setSort(mode); sortMenuOpen = false }
-                            )
+                    BadgedBox(badge = {
+                        if (state.activeFilterCount > 0) {
+                            Badge { Text(state.activeFilterCount.toString()) }
                         }
-                    }
-                    BadgedBox(
-                        badge = {
-                            if (state.activeFilterCount > 0) {
-                                Badge { Text(state.activeFilterCount.toString()) }
-                            }
-                        }
-                    ) {
+                    }) {
                         IconButton(onClick = { filtersOpen = true }) {
                             Icon(Icons.Filled.FilterList, contentDescription = "Filtres")
                         }
@@ -130,109 +108,39 @@ fun LivraisonsListScreen(
     ) { padding: PaddingValues ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
 
-            // ---- Search bar (always visible, slim) ----
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = viewModel::setQuery,
-                placeholder = { Text("Rechercher une livraison, un client, un livreur...") },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (state.query.isNotBlank()) {
-                        IconButton(onClick = { viewModel.setQuery("") }) {
-                            Icon(Icons.Filled.Clear, contentDescription = "Effacer")
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ActiveFilterRow(
+                state = state,
+                onClearRange = { viewModel.setRange(DateRangeMode.TODAY) },
+                onToggleEtat = viewModel::toggleEtat,
+                onClearLivreur = { viewModel.setLivreurFilter(null) },
+                onClearModepay = { viewModel.setModepayFilter(null) },
+                onClearAll = viewModel::clearAllFilters
             )
 
-            // ---- Recent searches (only when query is empty and we have history) ----
-            if (state.query.isBlank() && state.recent.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "Récent :",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    state.recent.forEach { q ->
-                        AssistChip(
-                            onClick = { viewModel.pickRecent(q) },
-                            label = { Text(q) }
-                        )
-                    }
-                }
-            }
-
-            // ---- Active filter chips (concise summary, dismissible) ----
-            if (state.activeFilterCount > 0) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (state.rangeMode != DateRangeMode.TODAY) {
-                        ActiveFilterChip(
-                            icon = Icons.Filled.CalendarToday,
-                            label = state.rangeMode.label,
-                            onClear = { viewModel.setRange(DateRangeMode.TODAY) }
-                        )
-                    }
-                    state.etatFilters.forEach { etat ->
-                        ActiveFilterChip(
-                            label = etat.label,
-                            onClear = { viewModel.toggleEtat(etat) }
-                        )
-                    }
-                    state.livreurFilter?.let { id ->
-                        val name = state.livreurs.firstOrNull { it.idpers == id }?.fullName ?: id
-                        ActiveFilterChip(
-                            icon = Icons.Filled.Person,
-                            label = name,
-                            onClear = { viewModel.setLivreurFilter(null) }
-                        )
-                    }
-                    state.modepayFilter?.let { mp ->
-                        ActiveFilterChip(
-                            icon = Icons.Filled.Payments,
-                            label = mp,
-                            onClear = { viewModel.setModepayFilter(null) }
-                        )
-                    }
-                    Spacer(Modifier.width(4.dp))
-                    AssistChip(
-                        onClick = viewModel::clearAllFilters,
-                        label = { Text("Réinitialiser") },
-                        leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null,
-                            modifier = Modifier.size(16.dp)) }
-                    )
-                }
-            }
-
-            // ---- Result count when filtering ----
-            if (state.filtersActive) {
+            // Result count + sort indicator (single compact line)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
-                    text = "${rows.size} résultat${if (rows.size > 1) "s" else ""}",
+                    text = "${rows.size} livraison${if (rows.size > 1) "s" else ""}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    Icons.AutoMirrored.Filled.Sort,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = state.sortMode.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -240,7 +148,6 @@ fun LivraisonsListScreen(
                 ErrorRow(message = msg, onRetry = viewModel::refresh)
             }
 
-            // ---- The list takes the rest ----
             PullToRefreshBox(
                 isRefreshing = state.loading,
                 onRefresh = viewModel::refresh,
@@ -262,7 +169,7 @@ fun LivraisonsListScreen(
                     }
                 } else {
                     LazyColumn(
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(rows, key = { it.livraison.nocde }) { row ->
@@ -291,7 +198,67 @@ fun LivraisonsListScreen(
             onSetModepay = viewModel::setModepayFilter,
             onSetRange = viewModel::setRange,
             onSetCustomRange = viewModel::setCustomRange,
+            onSetSort = viewModel::setSort,
             onClearAll = viewModel::clearAllFilters
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ActiveFilterRow(
+    state: tn.enicarthage.trackora.ui.viewmodel.LivraisonsListUiState,
+    onClearRange: () -> Unit,
+    onToggleEtat: (EtatLivraison) -> Unit,
+    onClearLivreur: () -> Unit,
+    onClearModepay: () -> Unit,
+    onClearAll: () -> Unit
+) {
+    if (state.activeFilterCount == 0) return
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (state.rangeMode != DateRangeMode.TODAY) {
+            ActiveFilterChip(
+                icon = Icons.Filled.CalendarToday,
+                label = state.rangeMode.label,
+                onClear = onClearRange
+            )
+        }
+        state.etatFilters.forEach { etat ->
+            ActiveFilterChip(
+                label = etat.label,
+                onClear = { onToggleEtat(etat) }
+            )
+        }
+        state.livreurFilter?.let { id ->
+            val name = state.livreurs.firstOrNull { it.idpers == id }?.fullName ?: id
+            ActiveFilterChip(
+                icon = Icons.Filled.Person,
+                label = name,
+                onClear = onClearLivreur
+            )
+        }
+        state.modepayFilter?.let { mp ->
+            ActiveFilterChip(
+                icon = Icons.Filled.Payments,
+                label = mp,
+                onClear = onClearModepay
+            )
+        }
+        Spacer(Modifier.width(4.dp))
+        AssistChip(
+            onClick = onClearAll,
+            label = { Text("Tout effacer") },
+            leadingIcon = {
+                Icon(Icons.Filled.Close, contentDescription = null,
+                    modifier = Modifier.size(16.dp))
+            }
         )
     }
 }
@@ -311,7 +278,7 @@ private fun ActiveFilterChip(
             { Icon(it, contentDescription = null, modifier = Modifier.size(16.dp)) }
         },
         trailingIcon = {
-            Icon(Icons.Filled.Close, contentDescription = "Retirer le filtre",
+            Icon(Icons.Filled.Close, contentDescription = "Retirer",
                 modifier = Modifier.size(16.dp))
         },
         colors = InputChipDefaults.inputChipColors(
@@ -332,6 +299,7 @@ private fun FilterSheet(
     onSetModepay: (String?) -> Unit,
     onSetRange: (DateRangeMode) -> Unit,
     onSetCustomRange: (String, String) -> Unit,
+    onSetSort: (SortMode) -> Unit,
     onClearAll: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -347,7 +315,7 @@ private fun FilterSheet(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Filtres", style = MaterialTheme.typography.titleLarge,
+                Text("Filtres et tri", style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f))
                 if (state.activeFilterCount > 0) {
                     OutlinedButton(onClick = onClearAll) {
@@ -440,11 +408,22 @@ private fun FilterSheet(
                 }
             }
 
+            HorizontalDivider()
+
+            FilterSection("Trier par") {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SortMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = state.sortMode == mode,
+                            onClick = { onSetSort(mode) },
+                            label = { Text(mode.label) }
+                        )
+                    }
+                }
+            }
+
             Spacer(Modifier.height(8.dp))
-            Button(
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
                 Text("Fermer")
             }
             Spacer(Modifier.height(8.dp))

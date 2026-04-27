@@ -35,15 +35,26 @@ data class TourneeRow(
     val clientTel: String
 )
 
+enum class TourneeSortMode(val label: String) {
+    ORDRE("Ordre de tournée"),
+    ETAT("État"),
+    CLIENT("Client")
+}
+
 data class TourneeUiState(
     val rows: List<TourneeRow> = emptyList(),
+    val etatFilters: Set<EtatLivraison> = emptySet(),
+    val sortMode: TourneeSortMode = TourneeSortMode.ORDRE,
     val isOnline: Boolean = true,
     val pendingCount: Int = 0,
     val syncing: Boolean = false,
     val loading: Boolean = true,
     val toast: String? = null,
     val error: String? = null
-)
+) {
+    val filtersActive: Boolean get() = etatFilters.isNotEmpty()
+    val activeFilterCount: Int get() = if (etatFilters.isNotEmpty()) 1 else 0
+}
 
 class MaTourneeViewModel(
     private val livraisonRepository: LivraisonRepository,
@@ -82,6 +93,28 @@ class MaTourneeViewModel(
     }
 
     fun consumeToast() { _state.value = _state.value.copy(toast = null) }
+
+    fun toggleEtat(etat: EtatLivraison) {
+        val current = _state.value.etatFilters
+        val next = if (etat in current) current - etat else current + etat
+        _state.value = _state.value.copy(etatFilters = next)
+    }
+    fun clearEtats() { _state.value = _state.value.copy(etatFilters = emptySet()) }
+    fun setSort(mode: TourneeSortMode) { _state.value = _state.value.copy(sortMode = mode) }
+    fun clearAll() { _state.value = _state.value.copy(etatFilters = emptySet()) }
+
+    fun visibleRows(): List<TourneeRow> {
+        val s = _state.value
+        var rows = s.rows
+        if (s.etatFilters.isNotEmpty()) {
+            rows = rows.filter { EtatLivraison.fromRaw(it.livraison.etatliv) in s.etatFilters }
+        }
+        return when (s.sortMode) {
+            TourneeSortMode.ORDRE -> rows.sortedBy { it.livraison.ordreLiv }
+            TourneeSortMode.ETAT -> rows.sortedBy { it.livraison.etatliv }
+            TourneeSortMode.CLIENT -> rows.sortedBy { it.clientName }
+        }
+    }
 
     private fun observe() {
         val livreurId = session.current?.idpers ?: return
