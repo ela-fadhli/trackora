@@ -2,8 +2,13 @@ package tn.enicarthage.trackora.data.repository
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import tn.enicarthage.trackora.data.model.Client
+import tn.enicarthage.trackora.data.model.Commande
 import tn.enicarthage.trackora.data.model.EtatLivraison
 import tn.enicarthage.trackora.data.model.LivraisonCom
+import tn.enicarthage.trackora.data.model.Personnel
 import tn.enicarthage.trackora.util.DateUtils
 
 data class GroupStats(
@@ -70,6 +75,55 @@ class DashboardRepository(
             .sortedByDescending { it.total }
 
         DashboardSnapshot(
+            total = livraisons.size,
+            livrees = byEtat[EtatLivraison.LIVREE] ?: 0,
+            nonLivrees = byEtat[EtatLivraison.NON_LIVREE] ?: 0,
+            enCours = byEtat[EtatLivraison.EN_COURS] ?: 0,
+            enAttente = byEtat[EtatLivraison.EN_ATTENTE] ?: 0,
+            reportees = byEtat[EtatLivraison.REPORTEE] ?: 0,
+            parLivreur = parLivreur,
+            parClient = parClient
+        )
+    }
+
+    /** Live snapshot: re-aggregates whenever the livraisons in the range change.
+     *  Reference data (livreurs / clients / commandes) is fetched once at flow start. */
+    fun observe(
+        dateFrom: String = DateUtils.today(),
+        dateTo: String = DateUtils.today()
+    ): Flow<DashboardSnapshot> = flow {
+        val livreurs: Map<String, Personnel>
+        val commandes: Map<String, Commande>
+        val clients: Map<String, Client>
+        coroutineScope {
+            val l = async { personnelRepository.getAllLivreurs().associateBy { it.idpers } }
+            val cm = async { commandeRepository.all().associateBy { it.nocde } }
+            val cl = async { clientRepository.getAll().associateBy { it.noclt } }
+            livreurs = l.await(); commandes = cm.await(); clients = cl.await()
+        }
+        livraisonRepository.observeRange(dateFrom, dateTo).collect { livraisons ->
+            emit(aggregate(livraisons, livreurs, commandes, clients))
+        }
+    }
+
+    private fun aggregate(
+        livraisons: List<LivraisonCom>,
+        livreurs: Map<String, Personnel>,
+        commandes: Map<String, Commande>,
+        clients: Map<String, Client>
+    ): DashboardSnapshot {
+        val byEtat = livraisons.groupBy { EtatLivraison.fromRaw(it.etatliv) }
+            .mapValues { it.value.size }
+        val parLivreur = livraisons.groupBy { it.livreur }
+            .map { (id, list) -> buildGroup(id, livreurs[id]?.fullName ?: id, list) }
+            .sortedByDescending { it.total }
+        val parClient = livraisons.mapNotNull { liv ->
+                commandes[liv.nocde]?.noclt?.let { liv to it }
+            }.groupBy { it.second }
+            .map { (id, pairs) ->
+                buildGroup(id, clients[id]?.fullName ?: id, pairs.map { it.first })
+            }.sortedByDescending { it.total }
+        return DashboardSnapshot(
             total = livraisons.size,
             livrees = byEtat[EtatLivraison.LIVREE] ?: 0,
             nonLivrees = byEtat[EtatLivraison.NON_LIVREE] ?: 0,

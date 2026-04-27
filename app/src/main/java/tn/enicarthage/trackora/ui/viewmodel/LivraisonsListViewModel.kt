@@ -62,7 +62,16 @@ data class LivraisonsListUiState(
 ) {
     val filtersActive: Boolean
         get() = query.isNotBlank() || etatFilters.isNotEmpty() ||
-                livreurFilter != null || modepayFilter != null
+                livreurFilter != null || modepayFilter != null ||
+                rangeMode != DateRangeMode.TODAY
+
+    /** Number of non-default filters (excluding the search query). Used for the
+     *  badge on the filter icon. */
+    val activeFilterCount: Int
+        get() = (if (etatFilters.isNotEmpty()) 1 else 0) +
+                (if (livreurFilter != null) 1 else 0) +
+                (if (modepayFilter != null) 1 else 0) +
+                (if (rangeMode != DateRangeMode.TODAY) 1 else 0)
 }
 
 class LivraisonsListViewModel(
@@ -123,6 +132,19 @@ class LivraisonsListViewModel(
     fun setLivreurFilter(id: String?) { _state.value = _state.value.copy(livreurFilter = id) }
     fun setModepayFilter(v: String?) { _state.value = _state.value.copy(modepayFilter = v) }
     fun setSort(mode: SortMode) { _state.value = _state.value.copy(sortMode = mode) }
+
+    /** Resets every filter (and the date range) but keeps the search query so
+     *  the user can clear filters and continue typing. */
+    fun clearAllFilters() {
+        val previousRange = _state.value.rangeMode
+        _state.value = _state.value.copy(
+            etatFilters = emptySet(),
+            livreurFilter = null,
+            modepayFilter = null,
+            rangeMode = DateRangeMode.TODAY
+        )
+        if (previousRange != DateRangeMode.TODAY) startObserving()
+    }
 
     fun refresh() {
         viewModelScope.launch { loadLookups() }

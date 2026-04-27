@@ -3,6 +3,7 @@ package tn.enicarthage.trackora.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,20 +28,26 @@ class DashboardViewModel(
     private val _state = MutableStateFlow(DashboardUiState())
     val state: StateFlow<DashboardUiState> = _state.asStateFlow()
 
-    init { load() }
+    private var observeJob: Job? = null
+
+    init { observe() }
 
     fun setRange(dateFrom: String, dateTo: String) {
         _state.value = _state.value.copy(dateFrom = dateFrom, dateTo = dateTo)
-        load()
+        observe()
     }
 
-    fun load() {
+    fun load() = observe()
+
+    private fun observe() {
         val s = _state.value
+        observeJob?.cancel()
         _state.value = s.copy(loading = true, error = null)
-        viewModelScope.launch {
+        observeJob = viewModelScope.launch {
             try {
-                val snap = dashboardRepository.snapshot(s.dateFrom, s.dateTo)
-                _state.value = _state.value.copy(snapshot = snap, loading = false)
+                dashboardRepository.observe(s.dateFrom, s.dateTo).collect { snap ->
+                    _state.value = _state.value.copy(snapshot = snap, loading = false)
+                }
             } catch (e: Exception) {
                 _state.value = _state.value.copy(loading = false, error = e.message ?: "Erreur de chargement")
             }
