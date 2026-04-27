@@ -53,7 +53,9 @@ class LivraisonRepository(
             .whereEqualTo("dateliv", date)
             .addSnapshotListener { snap, err ->
                 if (err != null) {
-                    close(err); return@addSnapshotListener
+                    // Don't kill the flow; the listener auto-recovers when Firestore does.
+                    Log.w("LivraisonRepository", "observeForDate listener error: ${err.message}", err)
+                    trySend(emptyList()); return@addSnapshotListener
                 }
                 val list = snap?.documents?.mapNotNull { d ->
                     d.toObject(LivraisonCom::class.java)?.also { it.nocde = d.id }
@@ -61,26 +63,26 @@ class LivraisonRepository(
                 trySend(list.sortedBy { it.ordreLiv })
             }
         awaitClose { reg.remove() }
-    }.catch { e ->
-        Log.w("LivraisonRepository", "observeForDate failed: ${e.message}", e)
     }
 
-    /** Real-time listener on a date range. Emits empty + logs on error
-     *  rather than crashing the composition. */
+    /** Real-time listener on a date range. Stays alive across transient
+     *  Firestore errors (auth not ready yet, network blip, ...) so the
+     *  list is never stuck on a forever-loading state. */
     fun observeRange(from: String, to: String): Flow<List<LivraisonCom>> = callbackFlow {
         val reg: ListenerRegistration = col
             .whereGreaterThanOrEqualTo("dateliv", from)
             .whereLessThanOrEqualTo("dateliv", to)
             .addSnapshotListener { snap, err ->
-                if (err != null) { close(err); return@addSnapshotListener }
+                if (err != null) {
+                    Log.w("LivraisonRepository", "observeRange listener error: ${err.message}", err)
+                    trySend(emptyList()); return@addSnapshotListener
+                }
                 val list = snap?.documents?.mapNotNull { d ->
                     d.toObject(LivraisonCom::class.java)?.also { it.nocde = d.id }
                 } ?: emptyList()
                 trySend(list)
             }
         awaitClose { reg.remove() }
-    }.catch { e ->
-        Log.w("LivraisonRepository", "observeRange failed: ${e.message}", e)
     }
 
     fun observeForLivreurToday(livreurId: String): Flow<List<LivraisonCom>> = callbackFlow {
@@ -90,7 +92,8 @@ class LivraisonRepository(
             .whereEqualTo("dateliv", today)
             .addSnapshotListener { snap, err ->
                 if (err != null) {
-                    close(err); return@addSnapshotListener
+                    Log.w("LivraisonRepository", "observeForLivreurToday listener error: ${err.message}", err)
+                    trySend(emptyList()); return@addSnapshotListener
                 }
                 val list = snap?.documents?.mapNotNull { d ->
                     d.toObject(LivraisonCom::class.java)?.also { it.nocde = d.id }
@@ -98,8 +101,6 @@ class LivraisonRepository(
                 trySend(list.sortedBy { it.ordreLiv })
             }
         awaitClose { reg.remove() }
-    }.catch { e ->
-        Log.w("LivraisonRepository", "observeForLivreurToday failed: ${e.message}", e)
     }
 
     suspend fun getById(nocde: String): LivraisonCom? {

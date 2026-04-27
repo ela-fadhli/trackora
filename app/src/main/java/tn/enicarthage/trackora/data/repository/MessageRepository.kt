@@ -39,7 +39,10 @@ class MessageRepository(private val firestore: FirebaseFirestore) {
         val reg = col
             .whereIn("senderId", listOf(userA, userB))
             .addSnapshotListener { snap, err ->
-                if (err != null) { close(err); return@addSnapshotListener }
+                if (err != null) {
+                    Log.w("MessageRepository", "listener error: ${err.message}", err)
+                    trySend(emptyList()); return@addSnapshotListener
+                }
                 val list = snap?.documents?.mapNotNull { d ->
                     d.toObject(Message::class.java)?.also { it.id = d.id }
                 }?.filter {
@@ -56,7 +59,10 @@ class MessageRepository(private val firestore: FirebaseFirestore) {
         val reg = col
             .whereEqualTo("receiverId", userId)
             .addSnapshotListener { snap, err ->
-                if (err != null) { close(err); return@addSnapshotListener }
+                if (err != null) {
+                    Log.w("MessageRepository", "listener error: ${err.message}", err)
+                    trySend(emptyList()); return@addSnapshotListener
+                }
                 val list = snap?.documents?.mapNotNull { d ->
                     d.toObject(Message::class.java)?.also { it.id = d.id }
                 }?.sortedByDescending { it.timestamp } ?: emptyList()
